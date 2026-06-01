@@ -134,7 +134,7 @@
     };
   }
 
-  async function fetchPortfolioData(config) {
+  async function fetchProjectsData(config) {
     const username = config.githubUsername;
     const sort = config.sortBy || "updated";
     const repos = await fetchAllPages(`${API_BASE}/users/${username}/repos?sort=${sort}`);
@@ -176,7 +176,7 @@
     return enrichedRepos;
   }
 
-  window.GitHubPortfolio = {
-    fetchPortfolioData,
+  window.GitHubProjects = {
+    fetchProjectsData,
   };
 })();

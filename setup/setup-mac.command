@@ -6,10 +6,10 @@ cd "$(dirname "$0")/.."
 clear
 echo ""
 echo "============================================"
-echo " Configurar Portfolio GitHub"
+echo " Configurar Projetos GitHub"
 echo "============================================"
 echo ""
-echo "Este assistente configura o portfolio no seu fork."
+echo "Este assistente configura o site no seu fork."
 echo "Ele vai pedir seu username, atualizar js/config.js,"
 echo "fazer commit, enviar para o GitHub e tentar ativar Pages."
 echo ""
@@ -68,7 +68,7 @@ fi
 
 export GITHUB_USERNAME
 perl -0pi -e 's/githubUsername:\s*"[^"]+"/githubUsername: "$ENV{GITHUB_USERNAME}"/' js/config.js
-perl -0pi -e 's/siteTitle:\s*"[^"]+"/siteTitle: "Portfolio GitHub de $ENV{GITHUB_USERNAME}"/' js/config.js
+perl -0pi -e 's/siteTitle:\s*"[^"]+"/siteTitle: "Projetos GitHub de $ENV{GITHUB_USERNAME}"/' js/config.js
 
 if [ $? -ne 0 ]; then
   echo "Nao foi possivel atualizar js/config.js."
@@ -78,7 +78,7 @@ fi
 
 git status --short
 git add js/config.js
-if ! git commit -m "Configure portfolio for $GITHUB_USERNAME"; then
+if ! git commit -m "Configure projects site for $GITHUB_USERNAME"; then
   echo ""
   echo "Nenhuma mudanca nova para commitar ou houve um erro no commit."
 fi

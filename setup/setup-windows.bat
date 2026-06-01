@@ -1,13 +1,13 @@
 @echo off
 setlocal enabledelayedexpansion
-title Configurar Portfolio GitHub
+title Configurar Projetos GitHub
 
 echo.
 echo ============================================
-echo  Configurar Portfolio GitHub
+echo  Configurar Projetos GitHub
 echo ============================================
 echo.
-echo Este assistente configura o portfolio no seu fork.
+echo Este assistente configura o site no seu fork.
 echo Ele vai pedir seu username, atualizar js\config.js,
 echo fazer commit, enviar para o GitHub e tentar ativar Pages.
 echo.
@@ -66,7 +66,7 @@ if not exist "js\config.js" (
   exit /b 1
 )
 
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$path='js/config.js'; $content=Get-Content $path -Raw; $content=$content -replace 'githubUsername:\s*\"[^\"]+\"', 'githubUsername: \"%GITHUB_USERNAME%\"'; $content=$content -replace 'siteTitle:\s*\"[^\"]+\"', 'siteTitle: \"Portfolio GitHub de %GITHUB_USERNAME%\"'; Set-Content -Path $path -Value $content -Encoding UTF8"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$path='js/config.js'; $content=Get-Content $path -Raw; $content=$content -replace 'githubUsername:\s*\"[^\"]+\"', 'githubUsername: \"%GITHUB_USERNAME%\"'; $content=$content -replace 'siteTitle:\s*\"[^\"]+\"', 'siteTitle: \"Projetos GitHub de %GITHUB_USERNAME%\"'; Set-Content -Path $path -Value $content -Encoding UTF8"
 if errorlevel 1 (
   echo Nao foi possivel atualizar js\config.js.
   pause
@@ -75,7 +75,7 @@ if errorlevel 1 (
 
 git status --short
 git add js/config.js
-git commit -m "Configure portfolio for %GITHUB_USERNAME%"
+git commit -m "Configure projects site for %GITHUB_USERNAME%"
 if errorlevel 1 (
   echo.
   echo Nenhuma mudanca nova para commitar ou houve um erro no commit.

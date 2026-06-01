@@ -4,6 +4,7 @@
     projects: [],
     search: "",
     language: "all",
+    theme: localStorage.getItem("github-projects-theme") || "system",
   };
 
   const elements = {
@@ -17,10 +18,33 @@
     languageCount: document.querySelector("#languageCount"),
     searchInput: document.querySelector("#searchInput"),
     languageFilter: document.querySelector("#languageFilter"),
+    themeToggle: document.querySelector("#themeToggle"),
+    themeIcon: document.querySelector("#themeIcon"),
     statusMessage: document.querySelector("#statusMessage"),
     projectGrid: document.querySelector("#projectGrid"),
     template: document.querySelector("#projectCardTemplate"),
   };
+
+  function getPreferredTheme() {
+    if (state.theme !== "system") {
+      return state.theme;
+    }
+
+    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+
+  function applyTheme() {
+    const theme = getPreferredTheme();
+    document.documentElement.dataset.theme = theme;
+    elements.themeIcon.textContent = theme === "dark" ? "☀" : "◐";
+  }
+
+  function toggleTheme() {
+    const nextTheme = getPreferredTheme() === "dark" ? "light" : "dark";
+    state.theme = nextTheme;
+    localStorage.setItem("github-projects-theme", nextTheme);
+    applyTheme();
+  }
 
   function setupPageCopy() {
     document.title = config.siteTitle;
@@ -154,7 +178,7 @@
     setStatus("Carregando projetos do GitHub...");
 
     try {
-      state.projects = await window.GitHubPortfolio.fetchPortfolioData(config);
+      state.projects = await window.GitHubProjects.fetchProjectsData(config);
       updateLanguageFilter();
       updateStats();
       renderProjects();
@@ -178,5 +202,9 @@
     renderProjects();
   });
 
+  elements.themeToggle.addEventListener("click", toggleTheme);
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
+
+  applyTheme();
   loadProjects();
 })();

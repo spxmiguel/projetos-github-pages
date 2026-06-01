@@ -1,4 +1,4 @@
-# Portfólio GitHub estático
+# Projetos GitHub estático
 
 Site estático pronto para GitHub Pages que lista automaticamente os repositórios públicos de um usuário, detecta GitHub Pages ou homepage, mostra link para README e cria botões de download para assets oficiais de releases Windows/Mac.
 
@@ -24,7 +24,7 @@ Edite `js/config.js`:
 ```js
 window.PORTFOLIO_CONFIG = {
   githubUsername: "seu-usuario",
-  siteTitle: "Meu Portfólio GitHub",
+  siteTitle: "Meus Projetos GitHub",
   siteDescription: "Minha vitrine de projetos.",
   includeForks: false,
   includeArchived: true,
@@ -75,14 +75,14 @@ Para adicionar um projeto:
 1. Crie um novo repositório público na conta configurada.
 2. Preencha a descrição do repositório no GitHub.
 3. Opcionalmente ative GitHub Pages ou configure o campo `Homepage`.
-4. Recarregue o portfólio. O projeto aparecerá automaticamente.
+4. Recarregue o site. O projeto aparecerá automaticamente.
 
 Para adicionar downloads:
 
 1. Abra o repositório do projeto no GitHub.
 2. Crie uma release oficial em `Releases`.
 3. Anexe assets com nomes identificáveis, como `meu-app-windows.exe`, `meu-app-win.msi`, `meu-app-macos.dmg` ou `meu-app-mac.pkg`.
-4. Recarregue o portfólio. Os botões `Baixar Windows` e/ou `Baixar Mac` aparecerão automaticamente.
+4. Recarregue o site. Os botões `Baixar Windows` e/ou `Baixar Mac` aparecerão automaticamente.
 
 ## Observações
 

@@ -3,8 +3,8 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Portfólio estático de projetos GitHub com releases e links dinâmicos.">
-    <title>Portfólio GitHub</title>
+    <meta name="description" content="Vitrine estática de projetos GitHub com releases e links dinâmicos.">
+    <title>Projetos GitHub</title>
     <link rel="preconnect" href="https://api.github.com">
     <link rel="stylesheet" href="css/styles.css">
   </head>
@@ -14,11 +14,16 @@
         <a class="brand" href="#top" aria-label="Voltar ao início">
           <span class="brand-mark" aria-hidden="true">GH</span>
           <span>
-            <strong id="brandName">Portfólio GitHub</strong>
+            <strong id="brandName">Projetos GitHub</strong>
             <small id="brandHandle">@spxmiguel</small>
           </span>
         </a>
-        <a class="nav-link" id="profileLink" href="https://github.com/spxmiguel" target="_blank" rel="noreferrer">Ver GitHub</a>
+        <div class="nav-actions">
+          <button class="theme-toggle" id="themeToggle" type="button" aria-label="Alternar tema" title="Alternar tema">
+            <span id="themeIcon" aria-hidden="true">◐</span>
+          </button>
+          <a class="nav-link" id="profileLink" href="https://github.com/spxmiguel" target="_blank" rel="noreferrer">Ver GitHub</a>
+        </div>
       </nav>
     </header>
 
@@ -26,7 +31,7 @@
       <section class="hero">
         <div class="hero-copy">
           <p class="eyebrow">Projetos publicados</p>
-          <h1 id="heroTitle">Portfólio de projetos GitHub</h1>
+          <h1 id="heroTitle">Projetos GitHub</h1>
           <p id="heroDescription">
             Uma vitrine estática que sincroniza automaticamente com repositórios,
             GitHub Pages, README e releases oficiais.
