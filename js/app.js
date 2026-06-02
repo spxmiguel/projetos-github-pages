@@ -10,7 +10,11 @@
   const elements = {
     brandName: document.querySelector("#brandName"),
     brandHandle: document.querySelector("#brandHandle"),
+    forkCta: document.querySelector("#forkCta"),
     profileLink: document.querySelector("#profileLink"),
+    profilePanel: document.querySelector("#profilePanel"),
+    profileImage: document.querySelector("#profileImage"),
+    profileName: document.querySelector("#profileName"),
     heroTitle: document.querySelector("#heroTitle"),
     heroDescription: document.querySelector("#heroDescription"),
     repoCount: document.querySelector("#repoCount"),
@@ -50,9 +54,17 @@
     document.title = config.siteTitle;
     elements.brandName.textContent = config.siteTitle;
     elements.brandHandle.textContent = `@${config.githubUsername}`;
+    elements.forkCta.href = config.forkUrl || "https://github.com/spxmiguel/projetos-github-pages/fork";
     elements.profileLink.href = `https://github.com/${config.githubUsername}`;
     elements.heroTitle.textContent = config.siteTitle;
     elements.heroDescription.textContent = config.siteDescription;
+    elements.profileName.textContent = config.githubUsername;
+
+    if (config.profileImageUrl) {
+      elements.profileImage.src = config.profileImageUrl;
+      elements.profileImage.alt = `Foto de ${config.githubUsername}`;
+      elements.profilePanel.hidden = false;
+    }
   }
 
   function setStatus(message) {

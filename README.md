@@ -26,6 +26,8 @@ window.PORTFOLIO_CONFIG = {
   githubUsername: "seu-usuario",
   siteTitle: "Meus Projetos GitHub",
   siteDescription: "Minha vitrine de projetos.",
+  profileImageUrl: "https://github.com/seu-usuario.png",
+  forkUrl: "https://github.com/spxmiguel/projetos-github-pages/fork",
   includeForks: false,
   includeArchived: true,
   sortBy: "updated",
@@ -34,6 +36,8 @@ window.PORTFOLIO_CONFIG = {
 
 Depois salve, faça commit e envie para o GitHub.
 
+`profileImageUrl` é opcional. Deixe vazio (`""`) para não mostrar foto ou use uma URL pública, como `https://github.com/seu-usuario.png`.
+
 ## Configuração automática para quem fez fork
 
 Depois de fazer fork e clonar o seu fork, você pode usar um dos assistentes:
@@ -41,7 +45,7 @@ Depois de fazer fork e clonar o seu fork, você pode usar um dos assistentes:
 - Windows: execute `setup/setup-windows.bat`
 - macOS: execute `setup/setup-mac.command`
 
-O assistente pede seu username do GitHub, confere se `gh` está instalado e autenticado, atualiza `js/config.js`, faz commit, envia para o GitHub e tenta ativar o GitHub Pages na branch `main`.
+O assistente pede seu username do GitHub, permite informar uma URL de foto opcional, confere se `gh` está instalado e autenticado, atualiza `js/config.js`, faz commit, envia para o GitHub e tenta ativar o GitHub Pages na branch `main`.
 
 Se `gh` não estiver instalado ou autenticado, o próprio assistente mostra o tutorial curto:
 

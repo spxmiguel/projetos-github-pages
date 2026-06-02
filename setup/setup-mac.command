@@ -52,6 +52,7 @@ fi
 echo "GitHub CLI instalado e autenticado."
 echo ""
 read -r -p "Digite seu username do GitHub: " GITHUB_USERNAME
+read -r -p "URL da sua foto (opcional, Enter para pular): " PROFILE_IMAGE_URL
 
 if [ -z "$GITHUB_USERNAME" ]; then
   echo "Username vazio. Tente novamente."
@@ -67,8 +68,10 @@ if [ ! -f "js/config.js" ]; then
 fi
 
 export GITHUB_USERNAME
+export PROFILE_IMAGE_URL
 perl -0pi -e 's/githubUsername:\s*"[^"]+"/githubUsername: "$ENV{GITHUB_USERNAME}"/' js/config.js
 perl -0pi -e 's/siteTitle:\s*"[^"]+"/siteTitle: "Projetos GitHub de $ENV{GITHUB_USERNAME}"/' js/config.js
+perl -0pi -e 's/profileImageUrl:\s*"[^"]*"/profileImageUrl: "$ENV{PROFILE_IMAGE_URL}"/' js/config.js
 
 if [ $? -ne 0 ]; then
   echo "Nao foi possivel atualizar js/config.js."

@@ -116,11 +116,13 @@ main {
   display: inline-flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
 }
 
 .nav-link,
 .button,
-.theme-toggle {
+.theme-toggle,
+.fork-cta {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -139,9 +141,16 @@ main {
 
 .nav-link:hover,
 .button:hover,
-.theme-toggle:hover {
+.theme-toggle:hover,
+.fork-cta:hover {
   transform: translateY(-1px);
   border-color: #a7b4c4;
+}
+
+.fork-cta {
+  border-color: color-mix(in srgb, var(--primary) 55%, var(--border));
+  background: color-mix(in srgb, var(--primary) 14%, var(--surface-raised));
+  color: var(--primary-dark);
 }
 
 .theme-toggle {
@@ -176,6 +185,52 @@ main {
   gap: 32px;
   align-items: center;
   padding: 72px 0 32px;
+}
+
+.hero-side {
+  display: grid;
+  gap: 14px;
+}
+
+.profile-panel {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--surface-raised) 94%, var(--primary) 6%);
+  box-shadow: var(--shadow);
+}
+
+.profile-panel[hidden] {
+  display: none;
+}
+
+.profile-panel img {
+  width: 76px;
+  height: 76px;
+  flex: 0 0 76px;
+  border: 2px solid color-mix(in srgb, var(--primary) 45%, var(--surface-raised));
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--surface-soft);
+}
+
+.profile-panel strong,
+.profile-panel span {
+  display: block;
+}
+
+.profile-panel strong {
+  overflow-wrap: anywhere;
+  font-size: 1.05rem;
+}
+
+.profile-panel span {
+  margin-top: 4px;
+  color: var(--muted);
+  font-weight: 700;
 }
 
 .eyebrow {
@@ -404,7 +459,7 @@ select:focus {
   }
 
   .brand strong {
-    max-width: 48vw;
+    max-width: 38vw;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -412,6 +467,16 @@ select:focus {
 
   .nav-actions {
     gap: 8px;
+  }
+
+  .fork-cta {
+    max-width: 158px;
+    min-height: 40px;
+    padding: 6px 10px;
+    font-size: 0.78rem;
+    line-height: 1.15;
+    text-align: center;
+    white-space: normal;
   }
 
   .nav-link {

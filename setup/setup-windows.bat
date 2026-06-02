@@ -52,6 +52,7 @@ if errorlevel 1 (
 echo GitHub CLI instalado e autenticado.
 echo.
 set /p GITHUB_USERNAME=Digite seu username do GitHub: 
+set /p PROFILE_IMAGE_URL=URL da sua foto (opcional, Enter para pular):
 
 if "%GITHUB_USERNAME%"=="" (
   echo Username vazio. Tente novamente.
@@ -66,7 +67,7 @@ if not exist "js\config.js" (
   exit /b 1
 )
 
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$path='js/config.js'; $content=Get-Content $path -Raw; $content=$content -replace 'githubUsername:\s*\"[^\"]+\"', 'githubUsername: \"%GITHUB_USERNAME%\"'; $content=$content -replace 'siteTitle:\s*\"[^\"]+\"', 'siteTitle: \"Projetos GitHub de %GITHUB_USERNAME%\"'; Set-Content -Path $path -Value $content -Encoding UTF8"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$path='js/config.js'; $content=Get-Content $path -Raw; $content=$content -replace 'githubUsername:\s*\"[^\"]+\"', 'githubUsername: \"%GITHUB_USERNAME%\"'; $content=$content -replace 'siteTitle:\s*\"[^\"]+\"', 'siteTitle: \"Projetos GitHub de %GITHUB_USERNAME%\"'; $content=$content -replace 'profileImageUrl:\s*\"[^\"]*\"', 'profileImageUrl: \"%PROFILE_IMAGE_URL%\"'; Set-Content -Path $path -Value $content -Encoding UTF8"
 if errorlevel 1 (
   echo Nao foi possivel atualizar js\config.js.
   pause
