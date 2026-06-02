@@ -6,7 +6,7 @@
     <meta name="description" content="Vitrine estática de projetos GitHub com releases e links dinâmicos.">
     <title>Projetos GitHub</title>
     <link rel="preconnect" href="https://api.github.com">
-    <link rel="stylesheet" href="css/styles.css?v=20260602-6">
+    <link rel="stylesheet" href="css/styles.css?v=20260602-7">
   </head>
   <body>
     <header class="site-header">
@@ -87,6 +87,10 @@
         <p class="fineprint-cta" id="fineprintCta" hidden>
           quer ter o seu também? <a href="https://github.com/spxmiguel/projetos-github-pages/releases/latest/download/projetos-github-pages-universal.zip">clique aqui</a>
         </p>
+
+        <p class="admin-fineprint">
+          <a href="#admin" id="adminPanelLink">painel de administrador</a>
+        </p>
     </main>
 
     <template id="projectCardTemplate">
@@ -129,8 +133,82 @@
       </div>
     </section>
 
-    <script src="js/config.js?v=20260602-6"></script>
-    <script src="js/github.js?v=20260602-6"></script>
-    <script src="js/app.js?v=20260602-6"></script>
+    <section class="setup-modal" id="adminModal" aria-labelledby="adminModalTitle" aria-modal="true" role="dialog" hidden>
+      <div class="setup-backdrop" data-close-admin></div>
+      <div class="setup-dialog admin-dialog">
+        <button class="setup-close" type="button" aria-label="Fechar" data-close-admin>×</button>
+        <p class="eyebrow">Painel escondidinho</p>
+        <h2 id="adminModalTitle">Configurar site</h2>
+        <p>Entre com um token do GitHub para salvar as mudanças direto no arquivo <code>js/config.js</code> deste repositório.</p>
+
+        <form class="admin-form" id="adminForm">
+          <label>
+            <span>Token do GitHub</span>
+            <input id="adminToken" type="password" autocomplete="off" placeholder="github_pat_...">
+          </label>
+
+          <div class="admin-grid">
+            <label>
+              <span>Dono do repo</span>
+              <input id="adminRepoOwner" placeholder="seu-usuario">
+            </label>
+            <label>
+              <span>Nome do repo</span>
+              <input id="adminRepoName" placeholder="projetos-github-pages">
+            </label>
+          </div>
+
+          <label>
+            <span>Username para puxar projetos</span>
+            <input id="adminGithubUsername" placeholder="seu-usuario">
+          </label>
+
+          <label>
+            <span>Nome do site</span>
+            <input id="adminSiteTitle" placeholder="Meus Projetos GitHub">
+          </label>
+
+          <label>
+            <span>Descrição</span>
+            <textarea id="adminSiteDescription" rows="3"></textarea>
+          </label>
+
+          <label>
+            <span>Imagem de perfil</span>
+            <input id="adminProfileImageUrl" placeholder="https://github.com/seu-usuario.png">
+          </label>
+
+          <label>
+            <span>Botão “Quer ter o seu também?”</span>
+            <select id="adminCtaMode">
+              <option value="top">Mostrar no topo</option>
+              <option value="fineprint">Letrinhas miúdas no fim</option>
+              <option value="hidden">Ocultar completamente</option>
+            </select>
+          </label>
+
+          <label>
+            <span>Projetos fixados</span>
+            <textarea id="adminPinnedProjects" rows="3" placeholder="repo-um&#10;repo-dois"></textarea>
+          </label>
+
+          <div class="admin-checks">
+            <label><input id="adminIncludeForks" type="checkbox"> Mostrar forks</label>
+            <label><input id="adminIncludeArchived" type="checkbox"> Mostrar arquivados</label>
+          </div>
+
+          <div class="setup-actions">
+            <button class="button primary" type="submit">Salvar no GitHub</button>
+            <a class="button" href="https://github.com/settings/tokens?type=beta" target="_blank" rel="noreferrer">Criar token</a>
+          </div>
+        </form>
+
+        <pre class="admin-output" id="adminOutput">Token recomendado: fine-grained token com permissão Contents: Read and write neste repositório.</pre>
+      </div>
+    </section>
+
+    <script src="js/config.js?v=20260602-7"></script>
+    <script src="js/github.js?v=20260602-7"></script>
+    <script src="js/app.js?v=20260602-7"></script>
   </body>
 </html>

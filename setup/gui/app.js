@@ -9,6 +9,7 @@ const siteDescription = document.querySelector("#siteDescription");
 const profileImageUrl = document.querySelector("#profileImageUrl");
 const profileImageFile = document.querySelector("#profileImageFile");
 const ctaMode = document.querySelector("#ctaMode");
+const pinnedProjects = document.querySelector("#pinnedProjects");
 
 function setStatus(id, status) {
   const element = document.querySelector(id);
@@ -42,6 +43,7 @@ async function loadStatus() {
     siteDescription.value = status.config.siteDescription || "";
     profileImageUrl.value = status.config.profileImageUrl?.startsWith("http") ? status.config.profileImageUrl : "";
     ctaMode.value = status.config.ctaMode || "top";
+    pinnedProjects.value = Array.isArray(status.config.pinnedProjects) ? status.config.pinnedProjects.join("\n") : "";
   }
 
   if (!status.git.ok || !status.gh.ok || !status.auth.ok) {
@@ -64,6 +66,10 @@ form.addEventListener("submit", async (event) => {
       siteDescription: siteDescription.value.trim(),
       profileImageUrl: profileImageUrl.value.trim(),
       ctaMode: ctaMode.value,
+      pinnedProjects: pinnedProjects.value
+        .split(/\n|,/)
+        .map((project) => project.trim())
+        .filter(Boolean),
       imageFile: file
         ? {
             name: file.name,

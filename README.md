@@ -141,6 +141,7 @@ window.PORTFOLIO_CONFIG = {
   profileImageUrl: "https://github.com/seu-usuario.png",
   forkUrl: "https://github.com/spxmiguel/projetos-github-pages/releases/latest/download/projetos-github-pages-setup.zip",
   ctaMode: "fineprint",
+  pinnedProjects: ["meu-projeto-favorito"],
   includeForks: false,
   includeArchived: true,
   sortBy: "updated",
@@ -156,6 +157,23 @@ Depois salve, faça commit e envie para o GitHub.
 - `"top"`: mostra como botão no topo.
 - `"fineprint"`: esconde no fim da página como texto pequeno.
 - `"hidden"`: oculta completamente.
+
+`pinnedProjects` fixa projetos no topo. Use exatamente o nome do repositório.
+
+## Painel de administrador escondido
+
+No fim da página existe um link discreto `painel de administrador`. Ele abre um painel para configurar o site sem rodar o setup local.
+
+O painel consegue alterar:
+
+- username usado para puxar projetos;
+- nome e descrição do site;
+- imagem de perfil;
+- modo do CTA (`top`, `fineprint`, `hidden`);
+- projetos fixados;
+- exibição de forks e arquivados.
+
+Como o site é 100% estático e não tem backend, o painel salva usando a GitHub API direto do navegador. Para isso, use um fine-grained token do GitHub com permissão `Contents: Read and write` somente neste repositório.
 
 ## Configuração automática para sua cópia
 

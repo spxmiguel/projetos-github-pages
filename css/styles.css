@@ -382,6 +382,22 @@ select:focus {
   text-decoration: underline;
 }
 
+.admin-fineprint {
+  margin: -14px auto 28px;
+  text-align: center;
+}
+
+.admin-fineprint a {
+  color: color-mix(in srgb, var(--muted) 42%, transparent);
+  font-size: 0.66rem;
+  text-decoration: none;
+}
+
+.admin-fineprint a:hover {
+  color: var(--muted);
+  text-decoration: underline;
+}
+
 .project-card {
   display: flex;
   min-height: 330px;
@@ -492,6 +508,82 @@ select:focus {
   border-radius: var(--radius);
   background: var(--surface-raised);
   box-shadow: var(--shadow);
+}
+
+.admin-dialog {
+  width: min(760px, 100%);
+}
+
+.admin-form {
+  display: grid;
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.admin-form label {
+  display: grid;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.admin-form textarea {
+  width: 100%;
+  min-height: 92px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  padding: 12px 14px;
+  resize: vertical;
+}
+
+.admin-form textarea:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+  outline: none;
+}
+
+.admin-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.admin-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.admin-checks label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-transform: none;
+}
+
+.admin-checks input {
+  width: auto;
+  min-height: auto;
+}
+
+.admin-output {
+  min-height: 80px;
+  max-height: 220px;
+  margin: 18px 0 0;
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-soft);
+  color: var(--muted);
+  font: 0.82rem/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: pre-wrap;
 }
 
 .setup-close {
@@ -642,5 +734,9 @@ select:focus {
 
   .setup-dialog {
     padding: 22px;
+  }
+
+  .admin-grid {
+    grid-template-columns: 1fr;
   }
 }

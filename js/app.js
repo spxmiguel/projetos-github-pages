@@ -52,6 +52,21 @@
     brandHandle: document.querySelector("#brandHandle"),
     forkCta: document.querySelector("#forkCta"),
     fineprintCta: document.querySelector("#fineprintCta"),
+    adminPanelLink: document.querySelector("#adminPanelLink"),
+    adminModal: document.querySelector("#adminModal"),
+    adminForm: document.querySelector("#adminForm"),
+    adminToken: document.querySelector("#adminToken"),
+    adminRepoOwner: document.querySelector("#adminRepoOwner"),
+    adminRepoName: document.querySelector("#adminRepoName"),
+    adminGithubUsername: document.querySelector("#adminGithubUsername"),
+    adminSiteTitle: document.querySelector("#adminSiteTitle"),
+    adminSiteDescription: document.querySelector("#adminSiteDescription"),
+    adminProfileImageUrl: document.querySelector("#adminProfileImageUrl"),
+    adminCtaMode: document.querySelector("#adminCtaMode"),
+    adminPinnedProjects: document.querySelector("#adminPinnedProjects"),
+    adminIncludeForks: document.querySelector("#adminIncludeForks"),
+    adminIncludeArchived: document.querySelector("#adminIncludeArchived"),
+    adminOutput: document.querySelector("#adminOutput"),
     setupModal: document.querySelector("#setupModal"),
     setupDetectedText: document.querySelector("#setupDetectedText"),
     setupSteps: document.querySelector("#setupSteps"),
@@ -180,6 +195,131 @@
     document.body.classList.remove("modal-open");
   }
 
+  function getPinnedProjects() {
+    return Array.isArray(config.pinnedProjects) ? config.pinnedProjects : [];
+  }
+
+  function isPinned(project) {
+    return getPinnedProjects().includes(project.name);
+  }
+
+  function getRepoDefaults() {
+    const hostname = window.location.hostname;
+    const pathRepo = window.location.pathname.split("/").filter(Boolean)[0] || "projetos-github-pages";
+    const owner = hostname.endsWith(".github.io")
+      ? hostname.replace(".github.io", "")
+      : config.githubUsername;
+
+    return { owner, repo: pathRepo };
+  }
+
+  function openAdminPanel() {
+    const repo = getRepoDefaults();
+    elements.adminToken.value = localStorage.getItem("github-projects-admin-token") || "";
+    elements.adminRepoOwner.value = repo.owner;
+    elements.adminRepoName.value = repo.repo;
+    elements.adminGithubUsername.value = config.githubUsername || "";
+    elements.adminSiteTitle.value = config.siteTitle || "";
+    elements.adminSiteDescription.value = config.siteDescription || "";
+    elements.adminProfileImageUrl.value = config.profileImageUrl || "";
+    elements.adminCtaMode.value = config.ctaMode || "top";
+    elements.adminPinnedProjects.value = getPinnedProjects().join("\n");
+    elements.adminIncludeForks.checked = Boolean(config.includeForks);
+    elements.adminIncludeArchived.checked = config.includeArchived !== false;
+    elements.adminModal.hidden = false;
+    document.body.classList.add("modal-open");
+  }
+
+  function closeAdminPanel() {
+    elements.adminModal.hidden = true;
+    document.body.classList.remove("modal-open");
+  }
+
+  function encodeBase64Utf8(text) {
+    const bytes = new TextEncoder().encode(text);
+    let binary = "";
+    bytes.forEach((byte) => {
+      binary += String.fromCharCode(byte);
+    });
+    return btoa(binary);
+  }
+
+  function buildConfigFile(nextConfig) {
+    return `window.PORTFOLIO_CONFIG = ${JSON.stringify(nextConfig, null, 2)};\n`;
+  }
+
+  function getAdminConfigFromForm() {
+    return {
+      githubUsername: elements.adminGithubUsername.value.trim(),
+      siteTitle: elements.adminSiteTitle.value.trim() || "Projetos GitHub",
+      siteDescription: elements.adminSiteDescription.value.trim(),
+      profileImageUrl: elements.adminProfileImageUrl.value.trim(),
+      forkUrl: config.forkUrl,
+      ctaMode: elements.adminCtaMode.value,
+      pinnedProjects: elements.adminPinnedProjects.value
+        .split(/\n|,/)
+        .map((project) => project.trim())
+        .filter(Boolean),
+      includeForks: elements.adminIncludeForks.checked,
+      includeArchived: elements.adminIncludeArchived.checked,
+      sortBy: config.sortBy || "updated",
+    };
+  }
+
+  async function githubRequest(url, token, options = {}) {
+    const response = await fetch(url, {
+      ...options,
+      headers: {
+        Accept: "application/vnd.github+json",
+        Authorization: `Bearer ${token}`,
+        "X-GitHub-Api-Version": "2022-11-28",
+        ...(options.headers || {}),
+      },
+    });
+
+    if (!response.ok) {
+      const message = await response.text();
+      throw new Error(`GitHub retornou ${response.status}: ${message}`);
+    }
+
+    return response.json();
+  }
+
+  async function saveAdminConfig(event) {
+    event.preventDefault();
+    const token = elements.adminToken.value.trim();
+    const owner = elements.adminRepoOwner.value.trim();
+    const repo = elements.adminRepoName.value.trim();
+
+    if (!token || !owner || !repo) {
+      elements.adminOutput.textContent = "Preencha token, dono do repo e nome do repo.";
+      return;
+    }
+
+    elements.adminOutput.textContent = "Salvando no GitHub...";
+
+    try {
+      localStorage.setItem("github-projects-admin-token", token);
+      const nextConfig = getAdminConfigFromForm();
+      const fileUrl = `https://api.github.com/repos/${owner}/${repo}/contents/js/config.js`;
+      const currentFile = await githubRequest(fileUrl, token);
+      await githubRequest(fileUrl, token, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: "Update site settings from admin panel",
+          content: encodeBase64Utf8(buildConfigFile(nextConfig)),
+          sha: currentFile.sha,
+        }),
+      });
+
+      elements.adminOutput.textContent =
+        "Configuração salva. O GitHub Pages deve publicar a mudança em instantes. Recarregue a página depois do build.";
+    } catch (error) {
+      elements.adminOutput.textContent = error.message;
+    }
+  }
+
   function formatCacheTime(dateValue) {
     return new Intl.DateTimeFormat("pt-BR", {
       day: "2-digit",
@@ -228,11 +368,25 @@
   function getFilteredProjects() {
     const search = state.search.trim().toLowerCase();
 
-    return state.projects.filter((project) => {
-      const matchesSearch = !search || project.name.toLowerCase().includes(search);
-      const matchesLanguage = state.language === "all" || project.language === state.language;
-      return matchesSearch && matchesLanguage;
-    });
+    return state.projects
+      .filter((project) => {
+        const matchesSearch = !search || project.name.toLowerCase().includes(search);
+        const matchesLanguage = state.language === "all" || project.language === state.language;
+        return matchesSearch && matchesLanguage;
+      })
+      .sort((a, b) => {
+        const pinnedProjects = getPinnedProjects();
+        const pinnedA = pinnedProjects.indexOf(a.name);
+        const pinnedB = pinnedProjects.indexOf(b.name);
+
+        if (pinnedA !== -1 || pinnedB !== -1) {
+          if (pinnedA === -1) return 1;
+          if (pinnedB === -1) return -1;
+          return pinnedA - pinnedB;
+        }
+
+        return new Date(b.updated_at) - new Date(a.updated_at);
+      });
   }
 
   function createButton({ href, label, variant = "" }) {
@@ -265,6 +419,12 @@
       const release = document.createElement("span");
       release.textContent = `${project.releases.length} release${project.releases.length > 1 ? "s" : ""}`;
       meta.append(release);
+    }
+
+    if (isPinned(project)) {
+      const pinned = document.createElement("span");
+      pinned.textContent = "Fixado";
+      meta.append(pinned);
     }
 
     if (project.siteLink) {
@@ -367,13 +527,27 @@
     triggerDownload(elements.setupDownloadAgain.dataset.os || detectOs());
   });
 
+  elements.adminPanelLink.addEventListener("click", (event) => {
+    event.preventDefault();
+    openAdminPanel();
+  });
+
+  elements.adminForm.addEventListener("submit", saveAdminConfig);
+
   document.querySelectorAll("[data-close-setup]").forEach((element) => {
     element.addEventListener("click", closeSetupModal);
+  });
+
+  document.querySelectorAll("[data-close-admin]").forEach((element) => {
+    element.addEventListener("click", closeAdminPanel);
   });
 
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && !elements.setupModal.hidden) {
       closeSetupModal();
+    }
+    if (event.key === "Escape" && !elements.adminModal.hidden) {
+      closeAdminPanel();
     }
   });
 

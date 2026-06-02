@@ -103,13 +103,17 @@ function ensureRemote(log, repoName) {
 function readConfig() {
   const configPath = path.join(root, "js/config.js");
   const content = fs.readFileSync(configPath, "utf8");
+  const readString = (key, fallback = "") =>
+    content.match(new RegExp(`"?${key}"?\\s*:\\s*"([^"]*)"`))?.[1] || fallback;
+  const readArray = (key) => JSON.parse(content.match(new RegExp(`"?${key}"?\\s*:\\s*(\\[[\\s\\S]*?\\])`))?.[1] || "[]");
 
   return {
-    githubUsername: content.match(/githubUsername:\s*"([^"]*)"/)?.[1] || "",
-    siteTitle: content.match(/siteTitle:\s*"([^"]*)"/)?.[1] || "",
-    siteDescription: content.match(/siteDescription:\s*"([^"]*)"/)?.[1] || "",
-    profileImageUrl: content.match(/profileImageUrl:\s*"([^"]*)"/)?.[1] || "",
-    ctaMode: content.match(/ctaMode:\s*"([^"]*)"/)?.[1] || "top",
+    githubUsername: readString("githubUsername"),
+    siteTitle: readString("siteTitle"),
+    siteDescription: readString("siteDescription"),
+    profileImageUrl: readString("profileImageUrl"),
+    ctaMode: readString("ctaMode", "top"),
+    pinnedProjects: readArray("pinnedProjects"),
   };
 }
 
@@ -117,23 +121,29 @@ function jsString(value) {
   return JSON.stringify(value || "");
 }
 
-function updateConfig({ githubUsername, siteTitle, siteDescription, profileImageUrl, ctaMode }) {
+function updateConfig({ githubUsername, siteTitle, siteDescription, profileImageUrl, ctaMode, pinnedProjects }) {
   const configPath = path.join(root, "js/config.js");
   let content = fs.readFileSync(configPath, "utf8");
   const safeCtaMode = ["top", "fineprint", "hidden"].includes(ctaMode) ? ctaMode : "top";
 
-  content = content.replace(/githubUsername:\s*"[^"]*"/, `githubUsername: ${jsString(githubUsername)}`);
-  content = content.replace(/siteTitle:\s*"[^"]*"/, `siteTitle: ${jsString(siteTitle)}`);
+  content = content.replace(/"?githubUsername"?\s*:\s*"[^"]*"/, `githubUsername: ${jsString(githubUsername)}`);
+  content = content.replace(/"?siteTitle"?\s*:\s*"[^"]*"/, `siteTitle: ${jsString(siteTitle)}`);
   content = content.replace(
-    /siteDescription:\s*(?:"[^"]*"|`[^`]*`)/,
+    /"?siteDescription"?\s*:\s*(?:"[^"]*"|`[^`]*`)/,
     `siteDescription: ${jsString(siteDescription)}`
   );
-  content = content.replace(/profileImageUrl:\s*"[^"]*"/, `profileImageUrl: ${jsString(profileImageUrl)}`);
+  content = content.replace(/"?profileImageUrl"?\s*:\s*"[^"]*"/, `profileImageUrl: ${jsString(profileImageUrl)}`);
 
-  if (content.includes("ctaMode:")) {
-    content = content.replace(/ctaMode:\s*"[^"]*"/, `ctaMode: ${jsString(safeCtaMode)}`);
+  if (/"?ctaMode"?\s*:/.test(content)) {
+    content = content.replace(/"?ctaMode"?\s*:\s*"[^"]*"/, `ctaMode: ${jsString(safeCtaMode)}`);
   } else {
-    content = content.replace(/forkUrl:\s*"[^"]*",/, (match) => `${match}\n  ctaMode: ${jsString(safeCtaMode)},`);
+    content = content.replace(/"?forkUrl"?\s*:\s*"[^"]*",/, (match) => `${match}\n  ctaMode: ${jsString(safeCtaMode)},`);
+  }
+
+  if (/"?pinnedProjects"?\s*:/.test(content)) {
+    content = content.replace(/"?pinnedProjects"?\s*:\s*\[[\s\S]*?\]/, `pinnedProjects: ${JSON.stringify(pinnedProjects || [], null, 2)}`);
+  } else {
+    content = content.replace(/"?ctaMode"?\s*:\s*"[^"]*",/, (match) => `${match}\n  pinnedProjects: ${JSON.stringify(pinnedProjects || [], null, 2)},`);
   }
 
   fs.writeFileSync(configPath, content, "utf8");
@@ -245,6 +255,7 @@ function setup(payload) {
     siteDescription: description,
     profileImageUrl,
     ctaMode: payload.ctaMode,
+    pinnedProjects: Array.isArray(payload.pinnedProjects) ? payload.pinnedProjects : [],
   });
   log.push("Config atualizado.");
 
