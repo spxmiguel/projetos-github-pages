@@ -6,7 +6,7 @@
     <meta name="description" content="Vitrine estática de projetos GitHub com releases e links dinâmicos.">
     <title>Projetos GitHub</title>
     <link rel="preconnect" href="https://api.github.com">
-    <link rel="stylesheet" href="css/styles.css?v=20260602-3">
+    <link rel="stylesheet" href="css/styles.css?v=20260602-4">
   </head>
   <body>
     <header class="site-header">
@@ -19,7 +19,7 @@
           </span>
         </a>
         <div class="nav-actions">
-          <a class="fork-cta" id="forkCta" href="https://github.com/spxmiguel/projetos-github-pages/releases/latest/download/projetos-github-pages-setup.zip" target="_blank" rel="noreferrer">
+          <a class="fork-cta" id="forkCta" href="https://github.com/spxmiguel/projetos-github-pages/releases/latest/download/projetos-github-pages-universal.zip" target="_blank" rel="noreferrer">
             Quer ter o seu também? Clique aqui
           </a>
           <button class="theme-toggle" id="themeToggle" type="button" aria-label="Alternar tema" title="Alternar tema">
@@ -99,8 +99,34 @@
       </article>
     </template>
 
-    <script src="js/config.js?v=20260602-3"></script>
-    <script src="js/github.js?v=20260602-3"></script>
-    <script src="js/app.js?v=20260602-3"></script>
+    <section class="setup-modal" id="setupModal" aria-labelledby="setupModalTitle" aria-modal="true" role="dialog" hidden>
+      <div class="setup-backdrop" data-close-setup></div>
+      <div class="setup-dialog">
+        <button class="setup-close" type="button" aria-label="Fechar" data-close-setup>×</button>
+        <p class="eyebrow">Baixando setup</p>
+        <h2 id="setupModalTitle">Seu pacote está baixando</h2>
+        <p id="setupDetectedText">Detectei seu sistema e escolhi o pacote certo.</p>
+
+        <div class="os-picker" aria-label="Escolher sistema operacional">
+          <span>Detecção de OS errado? Escolha o certo:</span>
+          <div>
+            <button type="button" data-os="windows">Windows</button>
+            <button type="button" data-os="mac">macOS</button>
+            <button type="button" data-os="linux">Linux</button>
+          </div>
+        </div>
+
+        <ol class="setup-steps" id="setupSteps"></ol>
+
+        <div class="setup-actions">
+          <a class="button primary" id="setupDownloadAgain" href="#" rel="noreferrer">Baixar novamente</a>
+          <a class="button" href="https://github.com/spxmiguel/projetos-github-pages/releases/latest" target="_blank" rel="noreferrer">Ver release</a>
+        </div>
+      </div>
+    </section>
+
+    <script src="js/config.js?v=20260602-4"></script>
+    <script src="js/github.js?v=20260602-4"></script>
+    <script src="js/app.js?v=20260602-4"></script>
   </body>
 </html>

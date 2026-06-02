@@ -1,5 +1,45 @@
 (function () {
   const config = window.PORTFOLIO_CONFIG;
+  const SETUP_DOWNLOADS = {
+    windows: {
+      label: "Windows",
+      file: "projetos-github-pages-windows.zip",
+      launcher: "setup/setup-gui-windows.bat",
+      steps: [
+        "Abra o ZIP baixado e extraia a pasta.",
+        "Entre na pasta extraida.",
+        "Dê dois cliques em setup/setup-gui-windows.bat.",
+        "Preencha username, nome do repositorio, nome do site e foto opcional.",
+        "Clique em Salvar e pushar projeto.",
+      ],
+    },
+    mac: {
+      label: "macOS",
+      file: "projetos-github-pages-mac.zip",
+      launcher: "setup/setup-gui-mac.command",
+      steps: [
+        "Abra o ZIP baixado e extraia a pasta.",
+        "Entre na pasta extraida.",
+        "Dê dois cliques em setup/setup-gui-mac.command.",
+        "Se o macOS bloquear, clique com botão direito no arquivo, escolha Abrir e confirme.",
+        "Preencha os dados e clique em Salvar e pushar projeto.",
+      ],
+    },
+    linux: {
+      label: "Linux",
+      file: "projetos-github-pages-linux.zip",
+      launcher: "node setup/setup-gui-universal.js",
+      steps: [
+        "Abra o ZIP baixado e extraia a pasta.",
+        "Abra o terminal dentro da pasta extraida.",
+        "Rode: node setup/setup-gui-universal.js",
+        "Preencha username, nome do repositorio, nome do site e foto opcional.",
+        "Clique em Salvar e pushar projeto.",
+      ],
+    },
+  };
+  const RELEASE_DOWNLOAD_BASE =
+    "https://github.com/spxmiguel/projetos-github-pages/releases/latest/download/";
   const state = {
     projects: [],
     search: "",
@@ -11,6 +51,10 @@
     brandName: document.querySelector("#brandName"),
     brandHandle: document.querySelector("#brandHandle"),
     forkCta: document.querySelector("#forkCta"),
+    setupModal: document.querySelector("#setupModal"),
+    setupDetectedText: document.querySelector("#setupDetectedText"),
+    setupSteps: document.querySelector("#setupSteps"),
+    setupDownloadAgain: document.querySelector("#setupDownloadAgain"),
     profileLink: document.querySelector("#profileLink"),
     profilePanel: document.querySelector("#profilePanel"),
     profileImage: document.querySelector("#profileImage"),
@@ -56,7 +100,7 @@
     elements.brandHandle.textContent = `@${config.githubUsername}`;
     elements.forkCta.href =
       config.forkUrl ||
-      "https://github.com/spxmiguel/projetos-github-pages/releases/latest/download/projetos-github-pages-setup.zip";
+      `${RELEASE_DOWNLOAD_BASE}${SETUP_DOWNLOADS.linux.file}`;
     elements.profileLink.href = `https://github.com/${config.githubUsername}`;
     elements.heroTitle.textContent = config.siteTitle;
     elements.heroDescription.textContent = config.siteDescription;
@@ -71,6 +115,53 @@
 
   function setStatus(message) {
     elements.statusMessage.textContent = message;
+  }
+
+  function detectOs() {
+    const platform = `${navigator.userAgent} ${navigator.platform}`.toLowerCase();
+
+    if (platform.includes("win")) return "windows";
+    if (platform.includes("mac") || platform.includes("iphone") || platform.includes("ipad")) return "mac";
+    return "linux";
+  }
+
+  function getDownloadUrl(os) {
+    return `${RELEASE_DOWNLOAD_BASE}${SETUP_DOWNLOADS[os].file}`;
+  }
+
+  function triggerDownload(os) {
+    const link = document.createElement("a");
+    link.href = getDownloadUrl(os);
+    link.download = SETUP_DOWNLOADS[os].file;
+    link.target = "_blank";
+    link.rel = "noreferrer";
+    document.body.append(link);
+    link.click();
+    link.remove();
+  }
+
+  function showSetupInstructions(os, { downloaded = false } = {}) {
+    const setup = SETUP_DOWNLOADS[os];
+
+    elements.setupDetectedText.textContent = downloaded
+      ? `Detectei ${setup.label} e iniciei o download de ${setup.file}.`
+      : `Mostrando instruções para ${setup.label}.`;
+    elements.setupSteps.replaceChildren(
+      ...setup.steps.map((step) => {
+        const item = document.createElement("li");
+        item.textContent = step;
+        return item;
+      })
+    );
+    elements.setupDownloadAgain.href = getDownloadUrl(os);
+    elements.setupDownloadAgain.textContent = `Baixar ${setup.label} novamente`;
+    elements.setupModal.hidden = false;
+    document.body.classList.add("modal-open");
+  }
+
+  function closeSetupModal() {
+    elements.setupModal.hidden = true;
+    document.body.classList.remove("modal-open");
   }
 
   function formatCacheTime(dateValue) {
@@ -234,6 +325,31 @@
 
   elements.themeToggle.addEventListener("click", toggleTheme);
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
+
+  elements.forkCta.addEventListener("click", (event) => {
+    event.preventDefault();
+    const os = detectOs();
+    showSetupInstructions(os, { downloaded: true });
+    triggerDownload(os);
+  });
+
+  document.querySelectorAll("[data-os]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const os = button.dataset.os;
+      showSetupInstructions(os, { downloaded: true });
+      triggerDownload(os);
+    });
+  });
+
+  document.querySelectorAll("[data-close-setup]").forEach((element) => {
+    element.addEventListener("click", closeSetupModal);
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !elements.setupModal.hidden) {
+      closeSetupModal();
+    }
+  });
 
   applyTheme();
   loadProjects();
