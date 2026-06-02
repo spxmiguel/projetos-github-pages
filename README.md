@@ -4,6 +4,103 @@ Site estático pronto para GitHub Pages que lista automaticamente os repositóri
 
 Usuário padrão: `spxmiguel`.
 
+## Como fazer o seu
+
+### 1. Faça um fork
+
+1. Abra este repositório no GitHub.
+2. Clique em `Fork`.
+3. Crie o fork na sua conta.
+
+Depois disso você terá uma cópia sua do projeto, por exemplo:
+
+```text
+https://github.com/seu-usuario/projetos-github-pages
+```
+
+### 2. Instale o que precisa
+
+Você precisa ter:
+
+- Git: https://git-scm.com/downloads
+- Node.js: https://nodejs.org/
+- GitHub CLI (`gh`): https://cli.github.com/
+
+Depois de instalar o GitHub CLI, autentique:
+
+```bash
+gh auth login
+```
+
+Escolha `GitHub.com`, `HTTPS` e autentique pelo navegador.
+
+### 3. Baixe seu fork
+
+Clone o seu fork no computador:
+
+```bash
+git clone https://github.com/seu-usuario/projetos-github-pages.git
+cd projetos-github-pages
+```
+
+Troque `seu-usuario` pelo seu username do GitHub.
+
+### 4. Abra o setup visual
+
+Escolha um dos três métodos:
+
+**Windows**
+
+Abra com dois cliques:
+
+```text
+setup/setup-gui-windows.bat
+```
+
+**macOS**
+
+Abra com dois cliques:
+
+```text
+setup/setup-gui-mac.command
+```
+
+Se o macOS bloquear por segurança, clique com botão direito no arquivo, escolha `Abrir`, e confirme.
+
+**Universal: Linux, macOS ou Windows**
+
+Rode no terminal, dentro da pasta do projeto:
+
+```bash
+node setup/setup-gui-universal.js
+```
+
+### 5. Preencha a tela
+
+Na tela que abrir no navegador:
+
+1. Coloque seu username do GitHub.
+2. Escolha o nome do site.
+3. Escreva uma descrição.
+4. Opcionalmente coloque uma foto por link ou anexe uma imagem do computador.
+5. Clique em `Salvar e pushar projeto`.
+
+O setup vai atualizar `js/config.js`, copiar sua imagem para `assets/profile/` se você anexar uma foto, fazer commit, dar push no seu fork e tentar ativar o GitHub Pages.
+
+### 6. Abra seu site
+
+Depois do push, o site ficará em:
+
+```text
+https://seu-usuario.github.io/projetos-github-pages/
+```
+
+Se você mudou o nome do repositório no fork, troque `projetos-github-pages` pelo nome novo.
+
+### 7. Como novos projetos aparecem
+
+Crie ou atualize repositórios públicos na sua conta GitHub. O site puxa tudo pela GitHub API, então novos projetos e releases aparecem automaticamente quando a página carrega.
+
 ## Estrutura
 
 ```text
@@ -14,12 +111,13 @@ Usuário padrão: `spxmiguel`.
 ├── assets/
 │   └── profile/
 ├── js/
-    ├── app.js
-    ├── config.js
-    └── github.js
+│   ├── app.js
+│   ├── config.js
+│   └── github.js
 └── setup/
     ├── setup-gui-mac.command
     ├── setup-gui-windows.bat
+    ├── setup-gui-universal.js
     └── gui/
 ```
 
@@ -46,7 +144,7 @@ Depois salve, faça commit e envie para o GitHub.
 
 ## Configuração automática para quem fez fork
 
-Depois de fazer fork e clonar o seu fork, você pode usar um dos assistentes:
+Depois de fazer fork e clonar o seu fork, você pode usar um dos assistentes abaixo. Para a maioria das pessoas, recomendo o setup visual.
 
 - Setup visual Windows: execute `setup/setup-gui-windows.bat`
 - Setup visual macOS: execute `setup/setup-gui-mac.command`
