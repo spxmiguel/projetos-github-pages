@@ -6,18 +6,17 @@ Usuário padrão: `spxmiguel`.
 
 ## Como fazer o seu
 
-### 1. Crie sua cópia
+### 1. Baixe o pacote
 
-1. Abra este repositório no GitHub.
-2. Clique em `Use this template`.
-3. Escolha `Create a new repository`.
-4. Crie o repositório na sua conta.
-
-Depois disso você terá uma cópia sua do projeto, por exemplo:
+No site publicado, clique em:
 
 ```text
-https://github.com/seu-usuario/projetos-github-pages
+Quer ter o seu também? Clique aqui
 ```
+
+Isso baixa o arquivo `projetos-github-pages-setup.zip`.
+
+Extraia o ZIP em uma pasta do seu computador.
 
 ### 2. Instale o que precisa
 
@@ -35,20 +34,9 @@ gh auth login
 
 Escolha `GitHub.com`, `HTTPS` e autentique pelo navegador.
 
-### 3. Baixe sua cópia
+### 3. Abra o setup visual
 
-Clone o seu repositório no computador:
-
-```bash
-git clone https://github.com/seu-usuario/projetos-github-pages.git
-cd projetos-github-pages
-```
-
-Troque `seu-usuario` pelo seu username do GitHub.
-
-### 4. Abra o setup visual
-
-Escolha um dos três métodos:
+Escolha um dos três métodos dentro da pasta extraída:
 
 **Windows**
 
@@ -70,33 +58,42 @@ Se o macOS bloquear por segurança, clique com botão direito no arquivo, escolh
 
 **Universal: Linux, macOS ou Windows**
 
-Rode no terminal, dentro da pasta do projeto:
+Rode no terminal, dentro da pasta extraída:
 
 ```bash
 node setup/setup-gui-universal.js
 ```
 
-### 5. Preencha a tela
+### 4. Preencha a tela
 
 Na tela que abrir no navegador:
 
 1. Coloque seu username do GitHub.
-2. Escolha o nome do site.
-3. Escreva uma descrição.
-4. Opcionalmente coloque uma foto por link ou anexe uma imagem do computador.
-5. Clique em `Salvar e pushar projeto`.
+2. Escolha o nome do repositório que será criado.
+3. Escolha o nome do site.
+4. Escreva uma descrição.
+5. Opcionalmente coloque uma foto por link ou anexe uma imagem do computador.
+6. Clique em `Salvar e pushar projeto`.
 
-O setup vai atualizar `js/config.js`, copiar sua imagem para `assets/profile/` se você anexar uma foto, fazer commit, dar push no seu repositório e tentar ativar o GitHub Pages.
+O setup vai atualizar `js/config.js`, copiar sua imagem para `assets/profile/` se você anexar uma foto, iniciar Git se a pasta ainda não for um repositório, criar um repositório novo no seu GitHub se não houver remoto, fazer commit, dar push e tentar ativar o GitHub Pages.
 
-### 6. Abra seu site
+### 5. Abra seu site
 
 Depois do push, o site ficará em:
 
 ```text
-https://seu-usuario.github.io/projetos-github-pages/
+https://seu-usuario.github.io/nome-do-repositorio/
 ```
 
-Se você mudou o nome do repositório, troque `projetos-github-pages` pelo nome novo.
+### 6. Alternativa: usar template pelo GitHub
+
+Se preferir o caminho manual:
+
+1. Abra este repositório no GitHub.
+2. Clique em `Use this template`.
+3. Escolha `Create a new repository`.
+4. Clone o repositório criado.
+5. Rode o setup visual dentro da pasta clonada.
 
 ### 7. Como novos projetos aparecem
 
@@ -134,7 +131,7 @@ window.PORTFOLIO_CONFIG = {
   siteTitle: "Meus Projetos GitHub",
   siteDescription: "Minha vitrine de projetos.",
   profileImageUrl: "https://github.com/seu-usuario.png",
-  forkUrl: "https://github.com/spxmiguel/projetos-github-pages/generate",
+  forkUrl: "https://github.com/spxmiguel/projetos-github-pages/releases/latest/download/projetos-github-pages-setup.zip",
   includeForks: false,
   includeArchived: true,
   sortBy: "updated",

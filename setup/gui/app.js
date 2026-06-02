@@ -3,6 +3,7 @@ const output = document.querySelector("#output");
 const submitButton = document.querySelector("#submitButton");
 const siteLink = document.querySelector("#siteLink");
 const githubUsername = document.querySelector("#githubUsername");
+const repoName = document.querySelector("#repoName");
 const siteTitle = document.querySelector("#siteTitle");
 const siteDescription = document.querySelector("#siteDescription");
 const profileImageUrl = document.querySelector("#profileImageUrl");
@@ -35,6 +36,7 @@ async function loadStatus() {
 
   if (status.config) {
     githubUsername.value = status.config.githubUsername || "";
+    repoName.value = status.repoName || "projetos-github-pages";
     siteTitle.value = status.config.siteTitle || "";
     siteDescription.value = status.config.siteDescription || "";
     profileImageUrl.value = status.config.profileImageUrl?.startsWith("http") ? status.config.profileImageUrl : "";
@@ -55,6 +57,7 @@ form.addEventListener("submit", async (event) => {
     const file = profileImageFile.files[0] || null;
     const payload = {
       githubUsername: githubUsername.value.trim(),
+      repoName: repoName.value.trim(),
       siteTitle: siteTitle.value.trim(),
       siteDescription: siteDescription.value.trim(),
       profileImageUrl: profileImageUrl.value.trim(),

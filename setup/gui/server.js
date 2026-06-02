@@ -27,6 +27,79 @@ function tryRun(command, args) {
   }
 }
 
+function sanitizeRepoName(value) {
+  return (value || "projetos-github-pages")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9._-]+/g, "-")
+    .replace(/^-+|-+$/g, "") || "projetos-github-pages";
+}
+
+function getRemoteRepoName() {
+  const remote = tryRun("git", ["remote", "get-url", "origin"]);
+
+  if (!remote.ok || !remote.output) {
+    return "";
+  }
+
+  const match = remote.output.match(/[:/]([^/]+?)(?:\.git)?$/);
+  return match ? match[1] : "";
+}
+
+function isGitRepository() {
+  const result = tryRun("git", ["rev-parse", "--is-inside-work-tree"]);
+  return result.ok && result.output === "true";
+}
+
+function ensureGitRepository(log) {
+  if (isGitRepository()) {
+    log.push("Repositorio Git encontrado.");
+    return;
+  }
+
+  const init = tryRun("git", ["init", "-b", "main"]);
+
+  if (!init.ok) {
+    const fallback = tryRun("git", ["init"]);
+
+    if (!fallback.ok) {
+      throw new Error(`Nao foi possivel iniciar Git:\n${fallback.output || init.output}`);
+    }
+
+    tryRun("git", ["checkout", "-B", "main"]);
+  }
+
+  log.push("Repositorio Git iniciado nesta pasta.");
+}
+
+function getCurrentBranch() {
+  const branch = tryRun("git", ["branch", "--show-current"]);
+
+  if (branch.ok && branch.output) {
+    return branch.output;
+  }
+
+  tryRun("git", ["checkout", "-B", "main"]);
+  return "main";
+}
+
+function ensureRemote(log, repoName) {
+  const remote = tryRun("git", ["remote", "get-url", "origin"]);
+
+  if (remote.ok && remote.output) {
+    log.push("Remote origin encontrado.");
+    return;
+  }
+
+  const create = tryRun("gh", ["repo", "create", repoName, "--public", "--source=.", "--remote=origin"]);
+
+  if (!create.ok) {
+    throw new Error(`Nao foi possivel criar o repositorio ${repoName}:\n${create.output}`);
+  }
+
+  log.push(`Repositorio criado no GitHub: ${repoName}`);
+}
+
 function readConfig() {
   const configPath = path.join(root, "js/config.js");
   const content = fs.readFileSync(configPath, "utf8");
@@ -89,11 +162,13 @@ function getStatus() {
   const git = tryRun("git", ["--version"]);
   const gh = tryRun("gh", ["--version"]);
   const auth = tryRun("gh", ["auth", "status"]);
+  const remoteRepoName = getRemoteRepoName();
 
   return {
     git: { ok: git.ok, label: git.ok ? "Instalado" : "Nao encontrado" },
     gh: { ok: gh.ok, label: gh.ok ? "Instalado" : "Nao encontrado" },
     auth: { ok: auth.ok, label: auth.ok ? "Autenticado" : "Precisa login" },
+    repoName: remoteRepoName || "projetos-github-pages",
     config: fs.existsSync(path.join(root, "js/config.js")) ? readConfig() : null,
     help:
       "Para usar o setup visual:\n\n" +
@@ -137,6 +212,7 @@ function enablePages(log) {
 function setup(payload) {
   const log = [];
   const username = (payload.githubUsername || "").trim();
+  const repoName = sanitizeRepoName(payload.repoName);
 
   if (!username) {
     throw new Error("Informe o nome de usuario GitHub.");
@@ -147,6 +223,8 @@ function setup(payload) {
   if (!status.git.ok || !status.gh.ok || !status.auth.ok) {
     throw new Error(status.help);
   }
+
+  ensureGitRepository(log);
 
   const imagePath = payload.imageFile ? saveImageFile(payload.imageFile) : "";
   const profileImageUrl = imagePath || (payload.profileImageUrl || "").trim();
@@ -161,13 +239,20 @@ function setup(payload) {
   });
   log.push("Config atualizado.");
 
-  const add = tryRun("git", ["add", "js/config.js", "assets/profile"]);
+  const add = tryRun("git", ["add", "."]);
   log.push(add.ok ? "Arquivos preparados para commit." : `Aviso no git add:\n${add.output}`);
 
   const commit = tryRun("git", ["commit", "-m", `Configure projects site for ${username}`]);
   log.push(commit.ok ? commit.output : `Commit pulado ou falhou:\n${commit.output}`);
 
-  const push = tryRun("git", ["push"]);
+  ensureRemote(log, repoName);
+
+  const branch = getCurrentBranch();
+  let push = tryRun("git", ["push"]);
+
+  if (!push.ok) {
+    push = tryRun("git", ["push", "-u", "origin", branch]);
+  }
 
   if (!push.ok) {
     throw new Error(`Nao foi possivel fazer push:\n${push.output}`);

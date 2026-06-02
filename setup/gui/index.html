@@ -37,6 +37,11 @@
           </label>
 
           <label>
+            <span>Nome do repositório</span>
+            <input id="repoName" name="repoName" placeholder="projetos-github-pages">
+          </label>
+
+          <label>
             <span>Nome do site</span>
             <input id="siteTitle" name="siteTitle" placeholder="Projetos GitHub de seu-usuario">
           </label>
@@ -58,7 +63,7 @@
             </label>
           </div>
 
-          <p class="hint">Se você anexar uma imagem, ela será copiada para <code>assets/profile/</code> e publicada junto no GitHub Pages.</p>
+          <p class="hint">Se você anexar uma imagem, ela será copiada para <code>assets/profile/</code>. Se a pasta ainda não tiver remoto Git, o setup cria um repositório novo no seu GitHub.</p>
 
           <button id="submitButton" type="submit">Salvar e pushar projeto</button>
         </form>

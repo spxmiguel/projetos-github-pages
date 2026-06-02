@@ -4,7 +4,7 @@ window.PORTFOLIO_CONFIG = {
   siteDescription:
     "Uma vitrine estática que sincroniza automaticamente com repositórios, GitHub Pages, README e releases oficiais.",
   profileImageUrl: "",
-  forkUrl: "https://github.com/spxmiguel/projetos-github-pages/generate",
+  forkUrl: "https://github.com/spxmiguel/projetos-github-pages/releases/latest/download/projetos-github-pages-setup.zip",
   includeForks: false,
   includeArchived: true,
   sortBy: "updated",

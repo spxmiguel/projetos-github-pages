@@ -54,7 +54,9 @@
     document.title = config.siteTitle;
     elements.brandName.textContent = config.siteTitle;
     elements.brandHandle.textContent = `@${config.githubUsername}`;
-    elements.forkCta.href = config.forkUrl || "https://github.com/spxmiguel/projetos-github-pages/generate";
+    elements.forkCta.href =
+      config.forkUrl ||
+      "https://github.com/spxmiguel/projetos-github-pages/releases/latest/download/projetos-github-pages-setup.zip";
     elements.profileLink.href = `https://github.com/${config.githubUsername}`;
     elements.heroTitle.textContent = config.siteTitle;
     elements.heroDescription.textContent = config.siteDescription;
