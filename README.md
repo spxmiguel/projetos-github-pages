@@ -6,11 +6,12 @@ Usuário padrão: `spxmiguel`.
 
 ## Como fazer o seu
 
-### 1. Faça um fork
+### 1. Crie sua cópia
 
 1. Abra este repositório no GitHub.
-2. Clique em `Fork`.
-3. Crie o fork na sua conta.
+2. Clique em `Use this template`.
+3. Escolha `Create a new repository`.
+4. Crie o repositório na sua conta.
 
 Depois disso você terá uma cópia sua do projeto, por exemplo:
 
@@ -34,9 +35,9 @@ gh auth login
 
 Escolha `GitHub.com`, `HTTPS` e autentique pelo navegador.
 
-### 3. Baixe seu fork
+### 3. Baixe sua cópia
 
-Clone o seu fork no computador:
+Clone o seu repositório no computador:
 
 ```bash
 git clone https://github.com/seu-usuario/projetos-github-pages.git
@@ -85,7 +86,7 @@ Na tela que abrir no navegador:
 4. Opcionalmente coloque uma foto por link ou anexe uma imagem do computador.
 5. Clique em `Salvar e pushar projeto`.
 
-O setup vai atualizar `js/config.js`, copiar sua imagem para `assets/profile/` se você anexar uma foto, fazer commit, dar push no seu fork e tentar ativar o GitHub Pages.
+O setup vai atualizar `js/config.js`, copiar sua imagem para `assets/profile/` se você anexar uma foto, fazer commit, dar push no seu repositório e tentar ativar o GitHub Pages.
 
 ### 6. Abra seu site
 
@@ -95,7 +96,7 @@ Depois do push, o site ficará em:
 https://seu-usuario.github.io/projetos-github-pages/
 ```
 
-Se você mudou o nome do repositório no fork, troque `projetos-github-pages` pelo nome novo.
+Se você mudou o nome do repositório, troque `projetos-github-pages` pelo nome novo.
 
 ### 7. Como novos projetos aparecem
 
@@ -131,7 +132,7 @@ window.PORTFOLIO_CONFIG = {
   siteTitle: "Meus Projetos GitHub",
   siteDescription: "Minha vitrine de projetos.",
   profileImageUrl: "https://github.com/seu-usuario.png",
-  forkUrl: "https://github.com/spxmiguel/projetos-github-pages/fork",
+  forkUrl: "https://github.com/spxmiguel/projetos-github-pages/generate",
   includeForks: false,
   includeArchived: true,
   sortBy: "updated",
@@ -142,9 +143,9 @@ Depois salve, faça commit e envie para o GitHub.
 
 `profileImageUrl` é opcional. Deixe vazio (`""`) para não mostrar foto, use uma URL pública como `https://github.com/seu-usuario.png`, ou coloque uma imagem dentro do projeto e use caminho relativo, como `assets/profile/profile.png`.
 
-## Configuração automática para quem fez fork
+## Configuração automática para sua cópia
 
-Depois de fazer fork e clonar o seu fork, você pode usar um dos assistentes abaixo. Para a maioria das pessoas, recomendo o setup visual.
+Depois de criar sua cópia e clonar o repositório, você pode usar um dos assistentes abaixo. Para a maioria das pessoas, recomendo o setup visual.
 
 - Setup visual Windows: execute `setup/setup-gui-windows.bat`
 - Setup visual macOS: execute `setup/setup-gui-mac.command`

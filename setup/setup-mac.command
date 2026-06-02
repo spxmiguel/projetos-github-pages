@@ -9,7 +9,7 @@ echo "============================================"
 echo " Configurar Projetos GitHub"
 echo "============================================"
 echo ""
-echo "Este assistente configura o site no seu fork."
+echo "Este assistente configura o site na sua copia."
 echo "Ele vai pedir seu username, atualizar js/config.js,"
 echo "fazer commit, enviar para o GitHub e tentar ativar Pages."
 echo ""
@@ -62,7 +62,7 @@ fi
 
 if [ ! -f "js/config.js" ]; then
   echo "Nao encontrei js/config.js."
-  echo "Rode este arquivo na raiz do projeto clonado do seu fork."
+  echo "Rode este arquivo na raiz do projeto clonado da sua copia."
   read -r -p "Pressione Enter para sair..."
   exit 1
 fi
@@ -120,7 +120,7 @@ fi
 if ! git push; then
   echo ""
   echo "Nao foi possivel fazer push."
-  echo "Confirme se voce clonou o seu fork e tem permissao de escrita."
+  echo "Confirme se voce clonou a sua copia e tem permissao de escrita."
   read -r -p "Pressione Enter para sair..."
   exit 1
 fi
