@@ -140,6 +140,7 @@ window.PORTFOLIO_CONFIG = {
   siteDescription: "Minha vitrine de projetos.",
   profileImageUrl: "https://github.com/seu-usuario.png",
   forkUrl: "https://github.com/spxmiguel/projetos-github-pages/releases/latest/download/projetos-github-pages-setup.zip",
+  ctaMode: "fineprint",
   includeForks: false,
   includeArchived: true,
   sortBy: "updated",
@@ -149,6 +150,12 @@ window.PORTFOLIO_CONFIG = {
 Depois salve, faça commit e envie para o GitHub.
 
 `profileImageUrl` é opcional. Deixe vazio (`""`) para não mostrar foto, use uma URL pública como `https://github.com/seu-usuario.png`, ou coloque uma imagem dentro do projeto e use caminho relativo, como `assets/profile/profile.png`.
+
+`ctaMode` controla o botão `Quer ter o seu também? Clique aqui`:
+
+- `"top"`: mostra como botão no topo.
+- `"fineprint"`: esconde no fim da página como texto pequeno.
+- `"hidden"`: oculta completamente.
 
 ## Configuração automática para sua cópia
 

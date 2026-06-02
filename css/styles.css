@@ -358,7 +358,28 @@ select:focus {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
-  padding: 24px 0 56px;
+  padding: 24px 0 42px;
+}
+
+.fineprint-cta {
+  margin: 0 auto 24px;
+  color: color-mix(in srgb, var(--muted) 58%, transparent);
+  font-size: 0.72rem;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.fineprint-cta[hidden] {
+  display: none;
+}
+
+.fineprint-cta a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.fineprint-cta a:hover {
+  text-decoration: underline;
 }
 
 .project-card {

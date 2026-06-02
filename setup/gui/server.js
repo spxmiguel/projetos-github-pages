@@ -109,6 +109,7 @@ function readConfig() {
     siteTitle: content.match(/siteTitle:\s*"([^"]*)"/)?.[1] || "",
     siteDescription: content.match(/siteDescription:\s*"([^"]*)"/)?.[1] || "",
     profileImageUrl: content.match(/profileImageUrl:\s*"([^"]*)"/)?.[1] || "",
+    ctaMode: content.match(/ctaMode:\s*"([^"]*)"/)?.[1] || "top",
   };
 }
 
@@ -116,9 +117,10 @@ function jsString(value) {
   return JSON.stringify(value || "");
 }
 
-function updateConfig({ githubUsername, siteTitle, siteDescription, profileImageUrl }) {
+function updateConfig({ githubUsername, siteTitle, siteDescription, profileImageUrl, ctaMode }) {
   const configPath = path.join(root, "js/config.js");
   let content = fs.readFileSync(configPath, "utf8");
+  const safeCtaMode = ["top", "fineprint", "hidden"].includes(ctaMode) ? ctaMode : "top";
 
   content = content.replace(/githubUsername:\s*"[^"]*"/, `githubUsername: ${jsString(githubUsername)}`);
   content = content.replace(/siteTitle:\s*"[^"]*"/, `siteTitle: ${jsString(siteTitle)}`);
@@ -127,6 +129,12 @@ function updateConfig({ githubUsername, siteTitle, siteDescription, profileImage
     `siteDescription: ${jsString(siteDescription)}`
   );
   content = content.replace(/profileImageUrl:\s*"[^"]*"/, `profileImageUrl: ${jsString(profileImageUrl)}`);
+
+  if (content.includes("ctaMode:")) {
+    content = content.replace(/ctaMode:\s*"[^"]*"/, `ctaMode: ${jsString(safeCtaMode)}`);
+  } else {
+    content = content.replace(/forkUrl:\s*"[^"]*",/, (match) => `${match}\n  ctaMode: ${jsString(safeCtaMode)},`);
+  }
 
   fs.writeFileSync(configPath, content, "utf8");
 }
@@ -236,6 +244,7 @@ function setup(payload) {
     siteTitle: title,
     siteDescription: description,
     profileImageUrl,
+    ctaMode: payload.ctaMode,
   });
   log.push("Config atualizado.");
 

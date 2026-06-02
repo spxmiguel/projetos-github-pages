@@ -51,6 +51,7 @@
     brandName: document.querySelector("#brandName"),
     brandHandle: document.querySelector("#brandHandle"),
     forkCta: document.querySelector("#forkCta"),
+    fineprintCta: document.querySelector("#fineprintCta"),
     setupModal: document.querySelector("#setupModal"),
     setupDetectedText: document.querySelector("#setupDetectedText"),
     setupSteps: document.querySelector("#setupSteps"),
@@ -101,6 +102,8 @@
     elements.forkCta.href =
       config.forkUrl ||
       `${RELEASE_DOWNLOAD_BASE}${SETUP_DOWNLOADS.linux.file}`;
+    elements.fineprintCta.querySelector("a").href = elements.forkCta.href;
+    applyCtaMode(config.ctaMode || "top");
     elements.profileLink.href = `https://github.com/${config.githubUsername}`;
     elements.heroTitle.textContent = config.siteTitle;
     elements.heroDescription.textContent = config.siteDescription;
@@ -115,6 +118,13 @@
 
   function setStatus(message) {
     elements.statusMessage.textContent = message;
+  }
+
+  function applyCtaMode(mode) {
+    const normalizedMode = ["top", "fineprint", "hidden"].includes(mode) ? mode : "top";
+
+    elements.forkCta.hidden = normalizedMode !== "top";
+    elements.fineprintCta.hidden = normalizedMode !== "fineprint";
   }
 
   function detectOs() {
@@ -327,6 +337,13 @@
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
 
   elements.forkCta.addEventListener("click", (event) => {
+    event.preventDefault();
+    const os = detectOs();
+    showSetupInstructions(os, { downloaded: true });
+    triggerDownload(os);
+  });
+
+  elements.fineprintCta.querySelector("a").addEventListener("click", (event) => {
     event.preventDefault();
     const os = detectOs();
     showSetupInstructions(os, { downloaded: true });

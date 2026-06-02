@@ -135,7 +135,8 @@ label {
 }
 
 input,
-textarea {
+textarea,
+select {
   width: 100%;
   min-height: 46px;
   border: 1px solid var(--border);
@@ -153,7 +154,8 @@ textarea {
 }
 
 input:focus,
-textarea:focus {
+textarea:focus,
+select:focus {
   border-color: var(--primary);
   box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.14);
 }
