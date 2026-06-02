@@ -14,15 +14,15 @@ No site publicado, clique em:
 Quer ter o seu também? Clique aqui
 ```
 
-Isso baixa o arquivo `projetos-github-pages-setup.zip`.
+Isso abre uma janela com instruções e destaca automaticamente o sistema detectado.
 
-O site detecta seu sistema e baixa automaticamente o pacote certo:
+Clique no seu sistema para baixar o pacote certo:
 
 - Windows: `projetos-github-pages-windows.zip`
 - macOS: `projetos-github-pages-mac.zip`
 - Linux: `projetos-github-pages-linux.zip`
 
-Se a detecção estiver errada, a janela de instruções tem a opção `Detecção de OS errado? Escolha o certo`. Clique em Windows, macOS ou Linux para baixar o pacote correto e ver as instruções certas.
+Se a detecção estiver errada, escolha Windows, macOS ou Linux manualmente. Ao clicar, o site mostra as instruções certas e baixa o pacote correto.
 
 Extraia o ZIP baixado em uma pasta do seu computador.
 

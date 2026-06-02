@@ -150,12 +150,16 @@
     link.remove();
   }
 
-  function showSetupInstructions(os, { downloaded = false } = {}) {
+  function highlightSelectedOs(os) {
+    document.querySelectorAll("[data-os]").forEach((button) => {
+      button.classList.toggle("active", button.dataset.os === os);
+    });
+  }
+
+  function showSetupInstructions(os) {
     const setup = SETUP_DOWNLOADS[os];
 
-    elements.setupDetectedText.textContent = downloaded
-      ? `Detectei ${setup.label} e iniciei o download de ${setup.file}.`
-      : `Mostrando instruções para ${setup.label}.`;
+    elements.setupDetectedText.textContent = `Detectei ${setup.label}. Clique em ${setup.label} ou em Baixar pacote para baixar ${setup.file}.`;
     elements.setupSteps.replaceChildren(
       ...setup.steps.map((step) => {
         const item = document.createElement("li");
@@ -164,7 +168,9 @@
       })
     );
     elements.setupDownloadAgain.href = getDownloadUrl(os);
-    elements.setupDownloadAgain.textContent = `Baixar ${setup.label} novamente`;
+    elements.setupDownloadAgain.textContent = `Baixar pacote para ${setup.label}`;
+    elements.setupDownloadAgain.dataset.os = os;
+    highlightSelectedOs(os);
     elements.setupModal.hidden = false;
     document.body.classList.add("modal-open");
   }
@@ -339,23 +345,26 @@
   elements.forkCta.addEventListener("click", (event) => {
     event.preventDefault();
     const os = detectOs();
-    showSetupInstructions(os, { downloaded: true });
-    triggerDownload(os);
+    showSetupInstructions(os);
   });
 
   elements.fineprintCta.querySelector("a").addEventListener("click", (event) => {
     event.preventDefault();
     const os = detectOs();
-    showSetupInstructions(os, { downloaded: true });
-    triggerDownload(os);
+    showSetupInstructions(os);
   });
 
   document.querySelectorAll("[data-os]").forEach((button) => {
     button.addEventListener("click", () => {
       const os = button.dataset.os;
-      showSetupInstructions(os, { downloaded: true });
+      showSetupInstructions(os);
       triggerDownload(os);
     });
+  });
+
+  elements.setupDownloadAgain.addEventListener("click", (event) => {
+    event.preventDefault();
+    triggerDownload(elements.setupDownloadAgain.dataset.os || detectOs());
   });
 
   document.querySelectorAll("[data-close-setup]").forEach((element) => {
