@@ -50,10 +50,17 @@ Depois de fazer fork e clonar o seu fork, você pode usar um dos assistentes:
 
 - Setup visual Windows: execute `setup/setup-gui-windows.bat`
 - Setup visual macOS: execute `setup/setup-gui-mac.command`
+- Setup visual universal: rode `node setup/setup-gui-universal.js`
 - Windows: execute `setup/setup-windows.bat`
 - macOS: execute `setup/setup-mac.command`
 
 O setup visual abre uma tela no navegador para mudar o nome do site, colocar o username do GitHub, informar uma URL de foto, anexar uma imagem do computador e por fim salvar, commitar, fazer push e tentar ativar o GitHub Pages na branch `main`.
+
+Os três métodos do setup visual fazem a mesma coisa. Use o `.bat` no Windows, o `.command` no macOS, ou o comando universal em qualquer sistema com Node.js instalado:
+
+```bash
+node setup/setup-gui-universal.js
+```
 
 Os assistentes simples de terminal pedem seu username do GitHub, permitem informar uma URL de foto ou anexar uma imagem local pelo caminho do arquivo, conferem se `gh` está instalado e autenticado, atualizam `js/config.js`, fazem commit, enviam para o GitHub e tentam ativar o GitHub Pages.
 
