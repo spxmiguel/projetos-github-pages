@@ -7,6 +7,7 @@ window.PORTFOLIO_CONFIG = {
   forkUrl: "https://github.com/spxmiguel/projetos-github-pages/releases/latest/download/projetos-github-pages-universal.zip",
   ctaMode: "top",
   pinnedProjects: [],
+  hiddenProjects: [],
   includeForks: false,
   includeArchived: true,
   sortBy: "updated",

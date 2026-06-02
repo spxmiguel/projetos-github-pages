@@ -10,6 +10,7 @@ const profileImageUrl = document.querySelector("#profileImageUrl");
 const profileImageFile = document.querySelector("#profileImageFile");
 const ctaMode = document.querySelector("#ctaMode");
 const pinnedProjects = document.querySelector("#pinnedProjects");
+const hiddenProjects = document.querySelector("#hiddenProjects");
 
 function setStatus(id, status) {
   const element = document.querySelector(id);
@@ -44,6 +45,7 @@ async function loadStatus() {
     profileImageUrl.value = status.config.profileImageUrl?.startsWith("http") ? status.config.profileImageUrl : "";
     ctaMode.value = status.config.ctaMode || "top";
     pinnedProjects.value = Array.isArray(status.config.pinnedProjects) ? status.config.pinnedProjects.join("\n") : "";
+    hiddenProjects.value = Array.isArray(status.config.hiddenProjects) ? status.config.hiddenProjects.join("\n") : "";
   }
 
   if (!status.git.ok || !status.gh.ok || !status.auth.ok) {
@@ -67,6 +69,10 @@ form.addEventListener("submit", async (event) => {
       profileImageUrl: profileImageUrl.value.trim(),
       ctaMode: ctaMode.value,
       pinnedProjects: pinnedProjects.value
+        .split(/\n|,/)
+        .map((project) => project.trim())
+        .filter(Boolean),
+      hiddenProjects: hiddenProjects.value
         .split(/\n|,/)
         .map((project) => project.trim())
         .filter(Boolean),

@@ -3,6 +3,7 @@
 Site estático pronto para GitHub Pages que lista automaticamente os repositórios públicos de um usuário, detecta GitHub Pages ou homepage, mostra link para README e cria botões de download para assets oficiais de releases Windows/Mac.
 
 Cada card também mostra a quantidade de commits do repositório.
+Você também pode fixar projetos no topo ou ocultar repositórios específicos pela configuração.
 
 Usuário padrão: `spxmiguel`.
 
@@ -144,6 +145,7 @@ window.PORTFOLIO_CONFIG = {
   forkUrl: "https://github.com/spxmiguel/projetos-github-pages/releases/latest/download/projetos-github-pages-setup.zip",
   ctaMode: "fineprint",
   pinnedProjects: ["meu-projeto-favorito"],
+  hiddenProjects: ["repo-que-nao-quero-mostrar"],
   includeForks: false,
   includeArchived: true,
   sortBy: "updated",
@@ -161,6 +163,7 @@ Depois salve, faça commit e envie para o GitHub.
 - `"hidden"`: oculta completamente.
 
 `pinnedProjects` fixa projetos no topo. Use exatamente o nome do repositório.
+`hiddenProjects` remove projetos da vitrine. Use exatamente o nome do repositório, um por item.
 
 ## Painel de administrador escondido
 
@@ -173,6 +176,7 @@ O painel consegue alterar:
 - imagem de perfil;
 - modo do CTA (`top`, `fineprint`, `hidden`);
 - projetos fixados;
+- projetos ocultos;
 - exibição de forks e arquivados.
 
 Como o site é 100% estático e não tem backend, o painel salva usando a GitHub API direto do navegador. Para isso, use um fine-grained token do GitHub com permissão `Contents: Read and write` somente neste repositório.

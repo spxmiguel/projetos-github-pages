@@ -2,7 +2,7 @@
   const API_BASE = "https://api.github.com";
   const PAGE_SIZE = 100;
   const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
-  const CACHE_VERSION = 3;
+  const CACHE_VERSION = 4;
 
   function getCacheKey(config) {
     const username = (config.githubUsername || "").toLowerCase();
@@ -13,6 +13,7 @@
       config.includeForks ? "forks" : "no-forks",
       config.includeArchived ? "archived" : "no-archived",
       config.sortBy || "updated",
+      (config.hiddenProjects || []).join(",").toLowerCase(),
     ];
 
     return parts.join(":");
@@ -233,9 +234,11 @@
     const username = config.githubUsername;
     const sort = config.sortBy || "updated";
     const repos = await fetchAllPages(`${API_BASE}/users/${username}/repos?sort=${sort}`);
+    const hiddenProjects = new Set((config.hiddenProjects || []).map((project) => project.toLowerCase()));
     const visibleRepos = repos.filter((repo) => {
       if (!config.includeForks && repo.fork) return false;
       if (!config.includeArchived && repo.archived) return false;
+      if (hiddenProjects.has(repo.name.toLowerCase())) return false;
       return !repo.private;
     });
 

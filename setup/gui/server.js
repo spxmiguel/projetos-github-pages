@@ -114,6 +114,7 @@ function readConfig() {
     profileImageUrl: readString("profileImageUrl"),
     ctaMode: readString("ctaMode", "top"),
     pinnedProjects: readArray("pinnedProjects"),
+    hiddenProjects: readArray("hiddenProjects"),
   };
 }
 
@@ -121,7 +122,7 @@ function jsString(value) {
   return JSON.stringify(value || "");
 }
 
-function updateConfig({ githubUsername, siteTitle, siteDescription, profileImageUrl, ctaMode, pinnedProjects }) {
+function updateConfig({ githubUsername, siteTitle, siteDescription, profileImageUrl, ctaMode, pinnedProjects, hiddenProjects }) {
   const configPath = path.join(root, "js/config.js");
   let content = fs.readFileSync(configPath, "utf8");
   const safeCtaMode = ["top", "fineprint", "hidden"].includes(ctaMode) ? ctaMode : "top";
@@ -144,6 +145,12 @@ function updateConfig({ githubUsername, siteTitle, siteDescription, profileImage
     content = content.replace(/"?pinnedProjects"?\s*:\s*\[[\s\S]*?\]/, `pinnedProjects: ${JSON.stringify(pinnedProjects || [], null, 2)}`);
   } else {
     content = content.replace(/"?ctaMode"?\s*:\s*"[^"]*",/, (match) => `${match}\n  pinnedProjects: ${JSON.stringify(pinnedProjects || [], null, 2)},`);
+  }
+
+  if (/"?hiddenProjects"?\s*:/.test(content)) {
+    content = content.replace(/"?hiddenProjects"?\s*:\s*\[[\s\S]*?\]/, `hiddenProjects: ${JSON.stringify(hiddenProjects || [], null, 2)}`);
+  } else {
+    content = content.replace(/"?pinnedProjects"?\s*:\s*\[[\s\S]*?\],?/, (match) => `${match.endsWith(",") ? match : `${match},`}\n  hiddenProjects: ${JSON.stringify(hiddenProjects || [], null, 2)},`);
   }
 
   fs.writeFileSync(configPath, content, "utf8");
@@ -256,6 +263,7 @@ function setup(payload) {
     profileImageUrl,
     ctaMode: payload.ctaMode,
     pinnedProjects: Array.isArray(payload.pinnedProjects) ? payload.pinnedProjects : [],
+    hiddenProjects: Array.isArray(payload.hiddenProjects) ? payload.hiddenProjects : [],
   });
   log.push("Config atualizado.");
 

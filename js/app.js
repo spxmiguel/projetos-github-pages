@@ -64,6 +64,7 @@
     adminProfileImageUrl: document.querySelector("#adminProfileImageUrl"),
     adminCtaMode: document.querySelector("#adminCtaMode"),
     adminPinnedProjects: document.querySelector("#adminPinnedProjects"),
+    adminHiddenProjects: document.querySelector("#adminHiddenProjects"),
     adminIncludeForks: document.querySelector("#adminIncludeForks"),
     adminIncludeArchived: document.querySelector("#adminIncludeArchived"),
     adminOutput: document.querySelector("#adminOutput"),
@@ -199,6 +200,10 @@
     return Array.isArray(config.pinnedProjects) ? config.pinnedProjects : [];
   }
 
+  function getHiddenProjects() {
+    return Array.isArray(config.hiddenProjects) ? config.hiddenProjects : [];
+  }
+
   function isPinned(project) {
     return getPinnedProjects().includes(project.name);
   }
@@ -224,6 +229,7 @@
     elements.adminProfileImageUrl.value = config.profileImageUrl || "";
     elements.adminCtaMode.value = config.ctaMode || "top";
     elements.adminPinnedProjects.value = getPinnedProjects().join("\n");
+    elements.adminHiddenProjects.value = getHiddenProjects().join("\n");
     elements.adminIncludeForks.checked = Boolean(config.includeForks);
     elements.adminIncludeArchived.checked = config.includeArchived !== false;
     elements.adminModal.hidden = false;
@@ -257,6 +263,10 @@
       forkUrl: config.forkUrl,
       ctaMode: elements.adminCtaMode.value,
       pinnedProjects: elements.adminPinnedProjects.value
+        .split(/\n|,/)
+        .map((project) => project.trim())
+        .filter(Boolean),
+      hiddenProjects: elements.adminHiddenProjects.value
         .split(/\n|,/)
         .map((project) => project.trim())
         .filter(Boolean),
