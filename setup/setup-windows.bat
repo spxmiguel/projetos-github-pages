@@ -51,8 +51,8 @@ if errorlevel 1 (
 
 echo GitHub CLI instalado e autenticado.
 echo.
-set /p GITHUB_USERNAME=Digite seu username do GitHub: 
-set /p PROFILE_IMAGE_URL=URL da sua foto (opcional, Enter para pular):
+set /p "GITHUB_USERNAME=Digite seu username do GitHub: "
+set /p "PROFILE_IMAGE_INPUT=URL da foto ou caminho de arquivo local (opcional, Enter para pular): "
 
 if "%GITHUB_USERNAME%"=="" (
   echo Username vazio. Tente novamente.
@@ -67,7 +67,7 @@ if not exist "js\config.js" (
   exit /b 1
 )
 
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$path='js/config.js'; $content=Get-Content $path -Raw; $content=$content -replace 'githubUsername:\s*\"[^\"]+\"', 'githubUsername: \"%GITHUB_USERNAME%\"'; $content=$content -replace 'siteTitle:\s*\"[^\"]+\"', 'siteTitle: \"Projetos GitHub de %GITHUB_USERNAME%\"'; $content=$content -replace 'profileImageUrl:\s*\"[^\"]*\"', 'profileImageUrl: \"%PROFILE_IMAGE_URL%\"'; Set-Content -Path $path -Value $content -Encoding UTF8"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$path='js/config.js'; $q=[char]34; $username=$env:GITHUB_USERNAME; $imageInput=$env:PROFILE_IMAGE_INPUT; $imageUrl=''; if ($imageInput) { if ($imageInput -match '^https?://') { $imageUrl=$imageInput } elseif (Test-Path -LiteralPath $imageInput -PathType Leaf) { New-Item -ItemType Directory -Force -Path 'assets/profile' | Out-Null; $ext=[IO.Path]::GetExtension($imageInput).TrimStart('.').ToLowerInvariant(); if ($ext -notin @('jpg','jpeg','png','webp','gif')) { $ext='png' }; $target='assets/profile/profile.' + $ext; Copy-Item -LiteralPath $imageInput -Destination $target -Force; $imageUrl=$target } else { Write-Host 'Foto nao encontrada. Vou continuar sem foto.' } }; $content=Get-Content $path -Raw; $content=$content -replace ('githubUsername:\s*' + $q + '[^' + $q + ']+' + $q), ('githubUsername: ' + $q + $username + $q); $content=$content -replace ('siteTitle:\s*' + $q + '[^' + $q + ']+' + $q), ('siteTitle: ' + $q + 'Projetos GitHub de ' + $username + $q); $content=$content -replace ('profileImageUrl:\s*' + $q + '[^' + $q + ']*' + $q), ('profileImageUrl: ' + $q + $imageUrl + $q); Set-Content -Path $path -Value $content -Encoding UTF8"
 if errorlevel 1 (
   echo Nao foi possivel atualizar js\config.js.
   pause
@@ -75,7 +75,8 @@ if errorlevel 1 (
 )
 
 git status --short
-git add js/config.js
+git add js/config.js assets/profile 2>nul
+if errorlevel 1 git add js/config.js
 git commit -m "Configure projects site for %GITHUB_USERNAME%"
 if errorlevel 1 (
   echo.

@@ -11,6 +11,8 @@ Usuário padrão: `spxmiguel`.
 ├── index.html
 ├── css/
 │   └── styles.css
+├── assets/
+│   └── profile/
 └── js/
     ├── app.js
     ├── config.js
@@ -36,7 +38,7 @@ window.PORTFOLIO_CONFIG = {
 
 Depois salve, faça commit e envie para o GitHub.
 
-`profileImageUrl` é opcional. Deixe vazio (`""`) para não mostrar foto ou use uma URL pública, como `https://github.com/seu-usuario.png`.
+`profileImageUrl` é opcional. Deixe vazio (`""`) para não mostrar foto, use uma URL pública como `https://github.com/seu-usuario.png`, ou coloque uma imagem dentro do projeto e use caminho relativo, como `assets/profile/profile.png`.
 
 ## Configuração automática para quem fez fork
 
@@ -45,7 +47,9 @@ Depois de fazer fork e clonar o seu fork, você pode usar um dos assistentes:
 - Windows: execute `setup/setup-windows.bat`
 - macOS: execute `setup/setup-mac.command`
 
-O assistente pede seu username do GitHub, permite informar uma URL de foto opcional, confere se `gh` está instalado e autenticado, atualiza `js/config.js`, faz commit, envia para o GitHub e tenta ativar o GitHub Pages na branch `main`.
+O assistente pede seu username do GitHub, permite informar uma URL de foto ou anexar uma imagem local pelo caminho do arquivo, confere se `gh` está instalado e autenticado, atualiza `js/config.js`, faz commit, envia para o GitHub e tenta ativar o GitHub Pages na branch `main`.
+
+Se você informar um caminho local de imagem, como `C:\Users\voce\Pictures\foto.png` ou `/Users/voce/Pictures/foto.png`, o assistente copia o arquivo para `assets/profile/` e publica junto no GitHub. Caminho local direto não funciona no GitHub Pages sem essa cópia, porque o site fica hospedado na web.
 
 Se `gh` não estiver instalado ou autenticado, o próprio assistente mostra o tutorial curto:
 
