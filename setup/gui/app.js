@@ -9,6 +9,7 @@ const siteDescription = document.querySelector("#siteDescription");
 const profileImageUrl = document.querySelector("#profileImageUrl");
 const profileImageFile = document.querySelector("#profileImageFile");
 const ctaMode = document.querySelector("#ctaMode");
+const adminPanelMode = document.querySelector("#adminPanelMode");
 const pinnedProjects = document.querySelector("#pinnedProjects");
 const hiddenProjects = document.querySelector("#hiddenProjects");
 
@@ -44,6 +45,7 @@ async function loadStatus() {
     siteDescription.value = status.config.siteDescription || "";
     profileImageUrl.value = status.config.profileImageUrl?.startsWith("http") ? status.config.profileImageUrl : "";
     ctaMode.value = status.config.ctaMode || "top";
+    adminPanelMode.value = status.config.adminPanelMode || "fineprint";
     pinnedProjects.value = Array.isArray(status.config.pinnedProjects) ? status.config.pinnedProjects.join("\n") : "";
     hiddenProjects.value = Array.isArray(status.config.hiddenProjects) ? status.config.hiddenProjects.join("\n") : "";
   }
@@ -68,6 +70,7 @@ form.addEventListener("submit", async (event) => {
       siteDescription: siteDescription.value.trim(),
       profileImageUrl: profileImageUrl.value.trim(),
       ctaMode: ctaMode.value,
+      adminPanelMode: adminPanelMode.value,
       pinnedProjects: pinnedProjects.value
         .split(/\n|,/)
         .map((project) => project.trim())

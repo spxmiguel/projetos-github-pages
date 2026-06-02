@@ -6,7 +6,7 @@
     <meta name="description" content="Vitrine estática de projetos GitHub com releases e links dinâmicos.">
     <title>Projetos GitHub</title>
     <link rel="preconnect" href="https://api.github.com">
-    <link rel="stylesheet" href="css/styles.css?v=20260602-8">
+    <link rel="stylesheet" href="css/styles.css?v=20260602-10">
   </head>
   <body>
     <header class="site-header">
@@ -88,7 +88,7 @@
           quer ter o seu também? <a href="https://github.com/spxmiguel/projetos-github-pages/releases/latest/download/projetos-github-pages-universal.zip">clique aqui</a>
         </p>
 
-        <p class="admin-fineprint">
+        <p class="admin-fineprint" id="adminFineprint">
           <a href="#admin" id="adminPanelLink">painel de administrador</a>
         </p>
     </main>
@@ -188,14 +188,37 @@
           </label>
 
           <label>
-            <span>Projetos fixados</span>
-            <textarea id="adminPinnedProjects" rows="3" placeholder="repo-um&#10;repo-dois"></textarea>
+            <span>Painel de administrador</span>
+            <select id="adminPanelMode">
+              <option value="fineprint">Mostrar escondidinho no fim</option>
+              <option value="hidden">Ocultar completamente</option>
+            </select>
           </label>
 
-          <label>
-            <span>Projetos ocultos</span>
-            <textarea id="adminHiddenProjects" rows="3" placeholder="repo-antigo&#10;repo-que-nao-quero-mostrar"></textarea>
-          </label>
+          <section class="admin-repo-picker" aria-labelledby="adminRepoPickerTitle">
+            <div class="admin-repo-picker-head">
+              <div>
+                <strong id="adminRepoPickerTitle">Projetos detectados</strong>
+                <span>Marque o que fica no topo ou some da vitrine.</span>
+              </div>
+              <button class="button" id="adminLoadRepos" type="button">Detectar projetos</button>
+            </div>
+            <div class="admin-repo-picker-status" id="adminRepoPickerStatus">Abra o painel e eu tento detectar automaticamente.</div>
+            <div class="admin-repo-list" id="adminRepoList"></div>
+          </section>
+
+          <details class="admin-manual-fields">
+            <summary>Editar listas manualmente</summary>
+            <label>
+              <span>Projetos fixados</span>
+              <textarea id="adminPinnedProjects" rows="3" placeholder="repo-um&#10;repo-dois"></textarea>
+            </label>
+
+            <label>
+              <span>Projetos ocultos</span>
+              <textarea id="adminHiddenProjects" rows="3" placeholder="repo-antigo&#10;repo-que-nao-quero-mostrar"></textarea>
+            </label>
+          </details>
 
           <div class="admin-checks">
             <label><input id="adminIncludeForks" type="checkbox"> Mostrar forks</label>
@@ -212,8 +235,8 @@
       </div>
     </section>
 
-    <script src="js/config.js?v=20260602-9"></script>
-    <script src="js/github.js?v=20260602-9"></script>
-    <script src="js/app.js?v=20260602-9"></script>
+    <script src="js/config.js?v=20260602-10"></script>
+    <script src="js/github.js?v=20260602-10"></script>
+    <script src="js/app.js?v=20260602-10"></script>
   </body>
 </html>

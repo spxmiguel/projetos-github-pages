@@ -113,6 +113,7 @@ function readConfig() {
     siteDescription: readString("siteDescription"),
     profileImageUrl: readString("profileImageUrl"),
     ctaMode: readString("ctaMode", "top"),
+    adminPanelMode: readString("adminPanelMode", "fineprint"),
     pinnedProjects: readArray("pinnedProjects"),
     hiddenProjects: readArray("hiddenProjects"),
   };
@@ -122,10 +123,11 @@ function jsString(value) {
   return JSON.stringify(value || "");
 }
 
-function updateConfig({ githubUsername, siteTitle, siteDescription, profileImageUrl, ctaMode, pinnedProjects, hiddenProjects }) {
+function updateConfig({ githubUsername, siteTitle, siteDescription, profileImageUrl, ctaMode, adminPanelMode, pinnedProjects, hiddenProjects }) {
   const configPath = path.join(root, "js/config.js");
   let content = fs.readFileSync(configPath, "utf8");
   const safeCtaMode = ["top", "fineprint", "hidden"].includes(ctaMode) ? ctaMode : "top";
+  const safeAdminPanelMode = ["fineprint", "hidden"].includes(adminPanelMode) ? adminPanelMode : "fineprint";
 
   content = content.replace(/"?githubUsername"?\s*:\s*"[^"]*"/, `githubUsername: ${jsString(githubUsername)}`);
   content = content.replace(/"?siteTitle"?\s*:\s*"[^"]*"/, `siteTitle: ${jsString(siteTitle)}`);
@@ -139,6 +141,12 @@ function updateConfig({ githubUsername, siteTitle, siteDescription, profileImage
     content = content.replace(/"?ctaMode"?\s*:\s*"[^"]*"/, `ctaMode: ${jsString(safeCtaMode)}`);
   } else {
     content = content.replace(/"?forkUrl"?\s*:\s*"[^"]*",/, (match) => `${match}\n  ctaMode: ${jsString(safeCtaMode)},`);
+  }
+
+  if (/"?adminPanelMode"?\s*:/.test(content)) {
+    content = content.replace(/"?adminPanelMode"?\s*:\s*"[^"]*"/, `adminPanelMode: ${jsString(safeAdminPanelMode)}`);
+  } else {
+    content = content.replace(/"?ctaMode"?\s*:\s*"[^"]*",/, (match) => `${match}\n  adminPanelMode: ${jsString(safeAdminPanelMode)},`);
   }
 
   if (/"?pinnedProjects"?\s*:/.test(content)) {
@@ -262,6 +270,7 @@ function setup(payload) {
     siteDescription: description,
     profileImageUrl,
     ctaMode: payload.ctaMode,
+    adminPanelMode: payload.adminPanelMode,
     pinnedProjects: Array.isArray(payload.pinnedProjects) ? payload.pinnedProjects : [],
     hiddenProjects: Array.isArray(payload.hiddenProjects) ? payload.hiddenProjects : [],
   });

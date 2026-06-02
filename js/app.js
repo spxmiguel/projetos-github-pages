@@ -42,6 +42,7 @@
     "https://github.com/spxmiguel/projetos-github-pages/releases/latest/download/";
   const state = {
     projects: [],
+    adminRepos: [],
     search: "",
     language: "all",
     theme: localStorage.getItem("github-projects-theme") || "system",
@@ -52,6 +53,7 @@
     brandHandle: document.querySelector("#brandHandle"),
     forkCta: document.querySelector("#forkCta"),
     fineprintCta: document.querySelector("#fineprintCta"),
+    adminFineprint: document.querySelector("#adminFineprint"),
     adminPanelLink: document.querySelector("#adminPanelLink"),
     adminModal: document.querySelector("#adminModal"),
     adminForm: document.querySelector("#adminForm"),
@@ -63,6 +65,10 @@
     adminSiteDescription: document.querySelector("#adminSiteDescription"),
     adminProfileImageUrl: document.querySelector("#adminProfileImageUrl"),
     adminCtaMode: document.querySelector("#adminCtaMode"),
+    adminPanelMode: document.querySelector("#adminPanelMode"),
+    adminLoadRepos: document.querySelector("#adminLoadRepos"),
+    adminRepoPickerStatus: document.querySelector("#adminRepoPickerStatus"),
+    adminRepoList: document.querySelector("#adminRepoList"),
     adminPinnedProjects: document.querySelector("#adminPinnedProjects"),
     adminHiddenProjects: document.querySelector("#adminHiddenProjects"),
     adminIncludeForks: document.querySelector("#adminIncludeForks"),
@@ -120,6 +126,7 @@
       `${RELEASE_DOWNLOAD_BASE}${SETUP_DOWNLOADS.linux.file}`;
     elements.fineprintCta.querySelector("a").href = elements.forkCta.href;
     applyCtaMode(config.ctaMode || "top");
+    applyAdminPanelMode(config.adminPanelMode || "fineprint");
     elements.profileLink.href = `https://github.com/${config.githubUsername}`;
     elements.heroTitle.textContent = config.siteTitle;
     elements.heroDescription.textContent = config.siteDescription;
@@ -141,6 +148,11 @@
 
     elements.forkCta.hidden = normalizedMode !== "top";
     elements.fineprintCta.hidden = normalizedMode !== "fineprint";
+  }
+
+  function applyAdminPanelMode(mode) {
+    const normalizedMode = ["fineprint", "hidden"].includes(mode) ? mode : "fineprint";
+    elements.adminFineprint.hidden = normalizedMode === "hidden";
   }
 
   function detectOs() {
@@ -204,6 +216,27 @@
     return Array.isArray(config.hiddenProjects) ? config.hiddenProjects : [];
   }
 
+  function readProjectList(textarea) {
+    return textarea.value
+      .split(/\n|,/)
+      .map((project) => project.trim())
+      .filter(Boolean);
+  }
+
+  function writeProjectList(textarea, projects) {
+    textarea.value = [...new Set(projects)].join("\n");
+  }
+
+  function setProjectInList(textarea, projectName, enabled) {
+    const current = readProjectList(textarea).filter((project) => project !== projectName);
+
+    if (enabled) {
+      current.push(projectName);
+    }
+
+    writeProjectList(textarea, current);
+  }
+
   function isPinned(project) {
     return getPinnedProjects().includes(project.name);
   }
@@ -228,12 +261,14 @@
     elements.adminSiteDescription.value = config.siteDescription || "";
     elements.adminProfileImageUrl.value = config.profileImageUrl || "";
     elements.adminCtaMode.value = config.ctaMode || "top";
+    elements.adminPanelMode.value = config.adminPanelMode || "fineprint";
     elements.adminPinnedProjects.value = getPinnedProjects().join("\n");
     elements.adminHiddenProjects.value = getHiddenProjects().join("\n");
     elements.adminIncludeForks.checked = Boolean(config.includeForks);
     elements.adminIncludeArchived.checked = config.includeArchived !== false;
     elements.adminModal.hidden = false;
     document.body.classList.add("modal-open");
+    loadAdminRepos();
   }
 
   function closeAdminPanel() {
@@ -262,14 +297,9 @@
       profileImageUrl: elements.adminProfileImageUrl.value.trim(),
       forkUrl: config.forkUrl,
       ctaMode: elements.adminCtaMode.value,
-      pinnedProjects: elements.adminPinnedProjects.value
-        .split(/\n|,/)
-        .map((project) => project.trim())
-        .filter(Boolean),
-      hiddenProjects: elements.adminHiddenProjects.value
-        .split(/\n|,/)
-        .map((project) => project.trim())
-        .filter(Boolean),
+      adminPanelMode: elements.adminPanelMode.value,
+      pinnedProjects: readProjectList(elements.adminPinnedProjects),
+      hiddenProjects: readProjectList(elements.adminHiddenProjects),
       includeForks: elements.adminIncludeForks.checked,
       includeArchived: elements.adminIncludeArchived.checked,
       sortBy: config.sortBy || "updated",
@@ -293,6 +323,147 @@
     }
 
     return response.json();
+  }
+
+  async function fetchAdminReposPage(url, token) {
+    const response = await fetch(url, {
+      headers: {
+        Accept: "application/vnd.github+json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        "X-GitHub-Api-Version": "2022-11-28",
+      },
+    });
+
+    if (!response.ok) {
+      const message = await response.text();
+      throw new Error(`GitHub retornou ${response.status}: ${message}`);
+    }
+
+    return response.json();
+  }
+
+  async function fetchAdminRepos(username, token) {
+    const repos = [];
+    let page = 1;
+
+    while (true) {
+      const pageRepos = await fetchAdminReposPage(
+        `https://api.github.com/users/${username}/repos?sort=updated&per_page=100&page=${page}`,
+        token
+      );
+
+      repos.push(...pageRepos);
+
+      if (pageRepos.length < 100) {
+        return repos.filter((repo) => {
+          if (!elements.adminIncludeForks.checked && repo.fork) return false;
+          if (!elements.adminIncludeArchived.checked && repo.archived) return false;
+          return !repo.private;
+        });
+      }
+
+      page += 1;
+    }
+  }
+
+  function syncAdminRepoChoice(projectName, action, checked) {
+    if (action === "pin") {
+      setProjectInList(elements.adminPinnedProjects, projectName, checked);
+
+      if (checked) {
+        setProjectInList(elements.adminHiddenProjects, projectName, false);
+        const hidden = elements.adminRepoList.querySelector(`[data-admin-hide="${CSS.escape(projectName)}"]`);
+        if (hidden) hidden.checked = false;
+      }
+    }
+
+    if (action === "hide") {
+      setProjectInList(elements.adminHiddenProjects, projectName, checked);
+
+      if (checked) {
+        setProjectInList(elements.adminPinnedProjects, projectName, false);
+        const pinned = elements.adminRepoList.querySelector(`[data-admin-pin="${CSS.escape(projectName)}"]`);
+        if (pinned) pinned.checked = false;
+      }
+    }
+  }
+
+  function renderAdminRepoList(repos) {
+    const pinnedProjects = new Set(readProjectList(elements.adminPinnedProjects));
+    const hiddenProjects = new Set(readProjectList(elements.adminHiddenProjects));
+
+    elements.adminRepoList.replaceChildren();
+
+    if (!repos.length) {
+      elements.adminRepoPickerStatus.textContent = "Nenhum repositório público encontrado com os filtros atuais.";
+      return;
+    }
+
+    elements.adminRepoPickerStatus.textContent = `${repos.length} projeto${repos.length === 1 ? "" : "s"} detectado${repos.length === 1 ? "" : "s"}.`;
+
+    for (const repo of repos) {
+      const row = document.createElement("article");
+      row.className = "admin-repo-row";
+
+      const info = document.createElement("div");
+      info.className = "admin-repo-info";
+
+      const name = document.createElement("strong");
+      name.textContent = repo.name;
+
+      const details = document.createElement("span");
+      details.textContent = [repo.language || "Sem linguagem", repo.archived ? "Arquivado" : "", repo.fork ? "Fork" : ""]
+        .filter(Boolean)
+        .join(" · ");
+
+      info.append(name, details);
+
+      const choices = document.createElement("div");
+      choices.className = "admin-repo-choices";
+
+      const pinLabel = document.createElement("label");
+      const pinInput = document.createElement("input");
+      pinInput.type = "checkbox";
+      pinInput.checked = pinnedProjects.has(repo.name);
+      pinInput.dataset.adminPin = repo.name;
+      pinInput.addEventListener("change", () => syncAdminRepoChoice(repo.name, "pin", pinInput.checked));
+      pinLabel.append(pinInput, " Fixar");
+
+      const hideLabel = document.createElement("label");
+      const hideInput = document.createElement("input");
+      hideInput.type = "checkbox";
+      hideInput.checked = hiddenProjects.has(repo.name);
+      hideInput.dataset.adminHide = repo.name;
+      hideInput.addEventListener("change", () => syncAdminRepoChoice(repo.name, "hide", hideInput.checked));
+      hideLabel.append(hideInput, " Ocultar");
+
+      choices.append(pinLabel, hideLabel);
+      row.append(info, choices);
+      elements.adminRepoList.append(row);
+    }
+  }
+
+  async function loadAdminRepos() {
+    const username = elements.adminGithubUsername.value.trim();
+
+    if (!username) {
+      elements.adminRepoPickerStatus.textContent = "Preencha o username para detectar os projetos.";
+      elements.adminRepoList.replaceChildren();
+      return;
+    }
+
+    elements.adminLoadRepos.disabled = true;
+    elements.adminRepoPickerStatus.textContent = "Detectando projetos no GitHub...";
+
+    try {
+      state.adminRepos = await fetchAdminRepos(username, elements.adminToken.value.trim());
+      renderAdminRepoList(state.adminRepos);
+    } catch (error) {
+      elements.adminRepoPickerStatus.textContent = error.message;
+      elements.adminRepoList.replaceChildren();
+    } finally {
+      elements.adminLoadRepos.disabled = false;
+    }
   }
 
   async function saveAdminConfig(event) {
@@ -534,7 +705,6 @@
     button.addEventListener("click", () => {
       const os = button.dataset.os;
       showSetupInstructions(os);
-      triggerDownload(os);
     });
   });
 
@@ -548,6 +718,10 @@
     openAdminPanel();
   });
 
+  elements.adminLoadRepos.addEventListener("click", loadAdminRepos);
+  elements.adminGithubUsername.addEventListener("change", loadAdminRepos);
+  elements.adminIncludeForks.addEventListener("change", loadAdminRepos);
+  elements.adminIncludeArchived.addEventListener("change", loadAdminRepos);
   elements.adminForm.addEventListener("submit", saveAdminConfig);
 
   document.querySelectorAll("[data-close-setup]").forEach((element) => {

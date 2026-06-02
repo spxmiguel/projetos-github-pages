@@ -144,6 +144,7 @@ window.PORTFOLIO_CONFIG = {
   profileImageUrl: "https://github.com/seu-usuario.png",
   forkUrl: "https://github.com/spxmiguel/projetos-github-pages/releases/latest/download/projetos-github-pages-setup.zip",
   ctaMode: "fineprint",
+  adminPanelMode: "fineprint",
   pinnedProjects: ["meu-projeto-favorito"],
   hiddenProjects: ["repo-que-nao-quero-mostrar"],
   includeForks: false,
@@ -164,10 +165,11 @@ Depois salve, faça commit e envie para o GitHub.
 
 `pinnedProjects` fixa projetos no topo. Use exatamente o nome do repositório.
 `hiddenProjects` remove projetos da vitrine. Use exatamente o nome do repositório, um por item.
+`adminPanelMode` controla o link do painel de administrador. Use `"fineprint"` para manter o link discreto no fim da página ou `"hidden"` para não mostrar nada.
 
 ## Painel de administrador escondido
 
-No fim da página existe um link discreto `painel de administrador`. Ele abre um painel para configurar o site sem rodar o setup local.
+Por padrão, no fim da página existe um link discreto `painel de administrador`. Ele abre um painel para configurar o site sem rodar o setup local. Se `adminPanelMode` estiver como `"hidden"`, esse link não aparece.
 
 O painel consegue alterar:
 
@@ -175,8 +177,8 @@ O painel consegue alterar:
 - nome e descrição do site;
 - imagem de perfil;
 - modo do CTA (`top`, `fineprint`, `hidden`);
-- projetos fixados;
-- projetos ocultos;
+- modo do link do painel admin (`fineprint`, `hidden`);
+- projetos fixados e ocultos por lista detectada automaticamente;
 - exibição de forks e arquivados.
 
 Como o site é 100% estático e não tem backend, o painel salva usando a GitHub API direto do navegador. Para isso, use um fine-grained token do GitHub com permissão `Contents: Read and write` somente neste repositório.

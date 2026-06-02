@@ -572,6 +572,125 @@ select:focus {
   min-height: auto;
 }
 
+.admin-repo-picker {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--surface-soft) 76%, transparent);
+}
+
+.admin-repo-picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.admin-repo-picker-head strong,
+.admin-repo-picker-head span {
+  display: block;
+}
+
+.admin-repo-picker-head strong {
+  color: var(--text);
+  font-size: 0.96rem;
+}
+
+.admin-repo-picker-head span,
+.admin-repo-picker-status {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: none;
+}
+
+.admin-repo-list {
+  display: grid;
+  gap: 8px;
+  max-height: 320px;
+  overflow: auto;
+  padding-right: 4px;
+}
+
+.admin-repo-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.admin-repo-info {
+  min-width: 0;
+}
+
+.admin-repo-info strong,
+.admin-repo-info span {
+  display: block;
+}
+
+.admin-repo-info strong {
+  overflow-wrap: anywhere;
+  color: var(--text);
+  font-size: 0.92rem;
+}
+
+.admin-repo-info span {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.admin-repo-choices {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.admin-form .admin-repo-choices label {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--surface-soft) 58%, transparent);
+  color: var(--text);
+  font-size: 0.78rem;
+  text-transform: none;
+}
+
+.admin-repo-choices input {
+  width: auto;
+  min-height: auto;
+}
+
+.admin-manual-fields {
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+}
+
+.admin-manual-fields summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.admin-manual-fields label {
+  margin-top: 12px;
+}
+
 .admin-output {
   min-height: 80px;
   max-height: 220px;
@@ -738,5 +857,14 @@ select:focus {
 
   .admin-grid {
     grid-template-columns: 1fr;
+  }
+
+  .admin-repo-picker-head,
+  .admin-repo-row {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-repo-picker-head {
+    align-items: stretch;
   }
 }
