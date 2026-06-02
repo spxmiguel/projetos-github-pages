@@ -71,6 +71,15 @@
     elements.statusMessage.textContent = message;
   }
 
+  function formatCacheTime(dateValue) {
+    return new Intl.DateTimeFormat("pt-BR", {
+      day: "2-digit",
+      month: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+    }).format(new Date(dateValue));
+  }
+
   function formatDate(dateValue) {
     return new Intl.DateTimeFormat("pt-BR", {
       day: "2-digit",
@@ -190,15 +199,22 @@
     setStatus("Carregando projetos do GitHub...");
 
     try {
-      state.projects = await window.GitHubProjects.fetchProjectsData(config);
+      const result = await window.GitHubProjects.fetchProjectsData(config);
+      state.projects = result.projects;
       updateLanguageFilter();
       updateStats();
       renderProjects();
+
+      if (result.cached && result.stale) {
+        setStatus(`Mostrando cache salvo em ${formatCacheTime(result.savedAt)} porque a API do GitHub limitou as requisições.`);
+      } else if (result.cached) {
+        setStatus(`Mostrando cache local. Atualiza automaticamente depois de ${formatCacheTime(result.expiresAt)}.`);
+      }
     } catch (error) {
       const isRateLimit = error.status === 403;
       setStatus(
         isRateLimit
-          ? "A API do GitHub limitou as requisições no momento. Tente recarregar a página em alguns minutos."
+          ? "A API do GitHub limitou as requisições e ainda não existe cache salvo neste navegador. Tente novamente mais tarde."
           : "Não foi possível carregar os projetos agora. Confira o usuário no js/config.js."
       );
     }

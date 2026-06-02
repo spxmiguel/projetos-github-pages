@@ -1,6 +1,62 @@
 (function () {
   const API_BASE = "https://api.github.com";
   const PAGE_SIZE = 100;
+  const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+  const CACHE_VERSION = 2;
+
+  function getCacheKey(config) {
+    const username = (config.githubUsername || "").toLowerCase();
+    const parts = [
+      "github-projects-cache",
+      CACHE_VERSION,
+      username,
+      config.includeForks ? "forks" : "no-forks",
+      config.includeArchived ? "archived" : "no-archived",
+      config.sortBy || "updated",
+    ];
+
+    return parts.join(":");
+  }
+
+  function readCache(config, { allowExpired = false } = {}) {
+    try {
+      const rawCache = localStorage.getItem(getCacheKey(config));
+
+      if (!rawCache) {
+        return null;
+      }
+
+      const cache = JSON.parse(rawCache);
+      const isExpired = Date.now() - cache.savedAt > CACHE_TTL_MS;
+
+      if (isExpired && !allowExpired) {
+        return null;
+      }
+
+      return {
+        projects: cache.projects || [],
+        savedAt: cache.savedAt,
+        expiresAt: cache.savedAt + CACHE_TTL_MS,
+        stale: isExpired,
+      };
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function writeCache(config, projects) {
+    try {
+      localStorage.setItem(
+        getCacheKey(config),
+        JSON.stringify({
+          savedAt: Date.now(),
+          projects,
+        })
+      );
+    } catch (error) {
+      // Cache is optional. The site still works if storage is unavailable.
+    }
+  }
 
   async function requestJson(url) {
     const response = await fetch(url, {
@@ -134,7 +190,7 @@
     };
   }
 
-  async function fetchProjectsData(config) {
+  async function fetchFreshProjectsData(config) {
     const username = config.githubUsername;
     const sort = config.sortBy || "updated";
     const repos = await fetchAllPages(`${API_BASE}/users/${username}/repos?sort=${sort}`);
@@ -174,6 +230,48 @@
     );
 
     return enrichedRepos;
+  }
+
+  async function fetchProjectsData(config) {
+    const cached = readCache(config);
+
+    if (cached) {
+      return {
+        projects: cached.projects,
+        cached: true,
+        stale: false,
+        savedAt: cached.savedAt,
+        expiresAt: cached.expiresAt,
+      };
+    }
+
+    try {
+      const projects = await fetchFreshProjectsData(config);
+      writeCache(config, projects);
+
+      return {
+        projects,
+        cached: false,
+        stale: false,
+        savedAt: Date.now(),
+        expiresAt: Date.now() + CACHE_TTL_MS,
+      };
+    } catch (error) {
+      const staleCache = readCache(config, { allowExpired: true });
+
+      if (staleCache) {
+        return {
+          projects: staleCache.projects,
+          cached: true,
+          stale: true,
+          savedAt: staleCache.savedAt,
+          expiresAt: staleCache.expiresAt,
+          error,
+        };
+      }
+
+      throw error;
+    }
   }
 
   window.GitHubProjects = {

@@ -102,6 +102,8 @@ Se você mudou o nome do repositório, troque `projetos-github-pages` pelo nome 
 
 Crie ou atualize repositórios públicos na sua conta GitHub. O site puxa tudo pela GitHub API, então novos projetos e releases aparecem automaticamente quando a página carrega.
 
+Para evitar limite da GitHub API, o navegador guarda um cache local por usuário por 24 horas. Se a API limitar as requisições, o site tenta mostrar o último cache salvo em vez de ficar vazio.
+
 ## Estrutura
 
 ```text
@@ -217,5 +219,6 @@ Para adicionar downloads:
 ## Observações
 
 - A API pública do GitHub tem limite de requisições sem autenticação. Em uso normal no GitHub Pages isso costuma ser suficiente, mas muitos repositórios podem consumir o limite mais rápido.
+- O site usa cache local de 24 horas por conta GitHub para reduzir chamadas na API.
 - Repositórios privados não aparecem.
 - Por padrão forks ficam ocultos. Altere `includeForks` em `js/config.js` se quiser exibi-los.
