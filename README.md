@@ -181,7 +181,9 @@ O painel consegue alterar:
 - projetos fixados e ocultos por lista detectada automaticamente;
 - exibição de forks e arquivados.
 
-Como o site é 100% estático e não tem backend, o painel salva usando a GitHub API direto do navegador. Para isso, use um fine-grained token do GitHub com permissão `Contents: Read and write` somente neste repositório.
+Como o site é 100% estático e não tem backend, o painel online salva usando a GitHub API direto do navegador. Para isso, use um fine-grained token do GitHub com permissão `Contents: Read and write` somente neste repositório.
+
+O navegador não consegue acessar o `gh` instalado no seu computador diretamente. Para configurar sem token, use o setup visual local: ele roda no seu PC, aproveita o `gh auth` já autenticado e faz commit/push por você.
 
 ## Configuração automática para sua cópia
 

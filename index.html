@@ -6,7 +6,7 @@
     <meta name="description" content="Vitrine estática de projetos GitHub com releases e links dinâmicos.">
     <title>Projetos GitHub</title>
     <link rel="preconnect" href="https://api.github.com">
-    <link rel="stylesheet" href="css/styles.css?v=20260602-10">
+    <link rel="stylesheet" href="css/styles.css?v=20260602-12">
   </head>
   <body>
     <header class="site-header">
@@ -79,7 +79,7 @@
       </section>
 
       <section class="status" id="statusMessage" role="status" aria-live="polite">
-        Carregando projetos do GitHub...
+        Ainda carregando... o GitHub tá tomando café ☕
       </section>
 
         <section class="project-grid" id="projectGrid" aria-label="Lista de projetos"></section>
@@ -139,11 +139,11 @@
         <button class="setup-close" type="button" aria-label="Fechar" data-close-admin>×</button>
         <p class="eyebrow">Painel escondidinho</p>
         <h2 id="adminModalTitle">Configurar site</h2>
-        <p>Entre com um token do GitHub para salvar as mudanças direto no arquivo <code>js/config.js</code> deste repositório.</p>
+        <p>Online, o painel precisa de token porque o navegador não consegue usar o <code>gh</code> instalado no seu PC. Para configurar sem token, use o setup local.</p>
 
         <form class="admin-form" id="adminForm">
           <label>
-            <span>Token do GitHub</span>
+            <span>Token do GitHub para salvar online</span>
             <input id="adminToken" type="password" autocomplete="off" placeholder="github_pat_...">
           </label>
 
@@ -227,16 +227,17 @@
 
           <div class="setup-actions">
             <button class="button primary" type="submit">Salvar no GitHub</button>
+            <button class="button" id="adminLocalSetup" type="button">Usar setup local sem token</button>
             <a class="button" href="https://github.com/settings/tokens?type=beta" target="_blank" rel="noreferrer">Criar token</a>
           </div>
         </form>
 
-        <pre class="admin-output" id="adminOutput">Token recomendado: fine-grained token com permissão Contents: Read and write neste repositório.</pre>
+        <pre class="admin-output" id="adminOutput">Sem token: baixe o setup local, rode no seu PC e ele usa o gh já autenticado. Online: use um fine-grained token com permissão Contents: Read and write neste repositório.</pre>
       </div>
     </section>
 
-    <script src="js/config.js?v=20260602-10"></script>
-    <script src="js/github.js?v=20260602-10"></script>
-    <script src="js/app.js?v=20260602-10"></script>
+    <script src="js/config.js?v=20260602-12"></script>
+    <script src="js/github.js?v=20260602-12"></script>
+    <script src="js/app.js?v=20260602-12"></script>
   </body>
 </html>

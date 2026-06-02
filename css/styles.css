@@ -341,6 +341,10 @@ select:focus {
 }
 
 .status {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
   min-height: 48px;
   padding: 14px 16px;
   border: 1px solid var(--border);
@@ -350,8 +354,25 @@ select:focus {
   font-weight: 700;
 }
 
+.status.loading::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  border: 2px solid color-mix(in srgb, var(--primary) 24%, transparent);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: status-spin 850ms linear infinite;
+}
+
 .status:empty {
   display: none;
+}
+
+@keyframes status-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .project-grid {

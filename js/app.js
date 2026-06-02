@@ -40,12 +40,23 @@
   };
   const RELEASE_DOWNLOAD_BASE =
     "https://github.com/spxmiguel/projetos-github-pages/releases/latest/download/";
+  const LOADING_MESSAGES = [
+    "Ainda carregando... o GitHub tá tomando café ☕",
+    "Buscando repositórios... uns commits estão descendo a escada.",
+    "Consultando a API do GitHub... ela jura que já vem.",
+    "Puxando releases oficiais... segurando os ZIPs com cuidado.",
+    "Organizando projetos... separando os bonitos dos esquecidos.",
+    "Carregando linguagens... JavaScript apareceu primeiro, claro.",
+    "Perguntando pro GitHub onde ele guardou seus projetos.",
+    "Ainda carregando... cacheando tudo pra próxima ser mais rápida.",
+  ];
   const state = {
     projects: [],
     adminRepos: [],
     search: "",
     language: "all",
     theme: localStorage.getItem("github-projects-theme") || "system",
+    loadingTimer: null,
   };
 
   const elements = {
@@ -66,6 +77,7 @@
     adminProfileImageUrl: document.querySelector("#adminProfileImageUrl"),
     adminCtaMode: document.querySelector("#adminCtaMode"),
     adminPanelMode: document.querySelector("#adminPanelMode"),
+    adminLocalSetup: document.querySelector("#adminLocalSetup"),
     adminLoadRepos: document.querySelector("#adminLoadRepos"),
     adminRepoPickerStatus: document.querySelector("#adminRepoPickerStatus"),
     adminRepoList: document.querySelector("#adminRepoList"),
@@ -141,6 +153,27 @@
 
   function setStatus(message) {
     elements.statusMessage.textContent = message;
+  }
+
+  function getLoadingMessage(index) {
+    return LOADING_MESSAGES[index % LOADING_MESSAGES.length];
+  }
+
+  function startLoadingStatus() {
+    let index = Math.floor(Math.random() * LOADING_MESSAGES.length);
+    elements.statusMessage.classList.add("loading");
+    setStatus(getLoadingMessage(index));
+    window.clearInterval(state.loadingTimer);
+    state.loadingTimer = window.setInterval(() => {
+      index += 1;
+      setStatus(getLoadingMessage(index));
+    }, 2200);
+  }
+
+  function stopLoadingStatus() {
+    window.clearInterval(state.loadingTimer);
+    state.loadingTimer = null;
+    elements.statusMessage.classList.remove("loading");
   }
 
   function applyCtaMode(mode) {
@@ -652,13 +685,14 @@
 
   async function loadProjects() {
     setupPageCopy();
-    setStatus("Carregando projetos do GitHub...");
+    startLoadingStatus();
 
     try {
       const result = await window.GitHubProjects.fetchProjectsData(config);
       state.projects = result.projects;
       updateLanguageFilter();
       updateStats();
+      stopLoadingStatus();
       renderProjects();
 
       if (result.cached && result.stale) {
@@ -667,6 +701,7 @@
         setStatus(`Mostrando cache local. Atualiza automaticamente depois de ${formatCacheTime(result.expiresAt)}.`);
       }
     } catch (error) {
+      stopLoadingStatus();
       const isRateLimit = error.status === 403;
       setStatus(
         isRateLimit
@@ -716,6 +751,11 @@
   elements.adminPanelLink.addEventListener("click", (event) => {
     event.preventDefault();
     openAdminPanel();
+  });
+
+  elements.adminLocalSetup.addEventListener("click", () => {
+    closeAdminPanel();
+    showSetupInstructions(detectOs());
   });
 
   elements.adminLoadRepos.addEventListener("click", loadAdminRepos);
