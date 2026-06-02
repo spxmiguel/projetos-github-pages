@@ -421,6 +421,12 @@
       meta.append(release);
     }
 
+    if (Number.isFinite(project.commitCount)) {
+      const commits = document.createElement("span");
+      commits.textContent = `${project.commitCount} commit${project.commitCount === 1 ? "" : "s"}`;
+      meta.append(commits);
+    }
+
     if (isPinned(project)) {
       const pinned = document.createElement("span");
       pinned.textContent = "Fixado";

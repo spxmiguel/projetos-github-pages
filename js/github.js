@@ -2,7 +2,7 @@
   const API_BASE = "https://api.github.com";
   const PAGE_SIZE = 100;
   const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
-  const CACHE_VERSION = 2;
+  const CACHE_VERSION = 3;
 
   function getCacheKey(config) {
     const username = (config.githubUsername || "").toLowerCase();
@@ -73,6 +73,23 @@
     }
 
     return response.json();
+  }
+
+  async function request(url) {
+    const response = await fetch(url, {
+      headers: {
+        Accept: "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+      },
+    });
+
+    if (!response.ok) {
+      const error = new Error(`GitHub API retornou ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+
+    return response;
   }
 
   async function fetchAllPages(url) {
@@ -190,6 +207,28 @@
     };
   }
 
+  async function fetchCommitCount(repo) {
+    try {
+      const branch = repo.default_branch || "main";
+      const response = await request(`${API_BASE}/repos/${repo.full_name}/commits?sha=${branch}&per_page=1`);
+      const commits = await response.json();
+      const linkHeader = response.headers.get("Link") || "";
+      const lastPageMatch = linkHeader.match(/[?&]page=(\d+)>;\s*rel="last"/);
+
+      if (lastPageMatch) {
+        return Number(lastPageMatch[1]);
+      }
+
+      return commits.length;
+    } catch (error) {
+      if (error.status === 409) {
+        return 0;
+      }
+
+      return null;
+    }
+  }
+
   async function fetchFreshProjectsData(config) {
     const username = config.githubUsername;
     const sort = config.sortBy || "updated";
@@ -204,6 +243,7 @@
       visibleRepos.map(async (repo) => {
         const directSiteLink = findSiteLink(repo);
         const readmeSiteLink = directSiteLink ? null : await fetchReadmeSiteLink(repo);
+        const commitCount = await fetchCommitCount(repo);
 
         try {
           const releaseData = await fetchRepoReleases(repo);
@@ -214,6 +254,7 @@
             readmeLink: findReadmeLink(repo),
             releases: releaseData.releases,
             downloads: releaseData.downloads,
+            commitCount,
             releasesError: null,
           };
         } catch (error) {
@@ -223,6 +264,7 @@
             readmeLink: findReadmeLink(repo),
             releases: [],
             downloads: [],
+            commitCount,
             releasesError: error,
           };
         }

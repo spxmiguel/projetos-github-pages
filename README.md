@@ -2,6 +2,8 @@
 
 Site estático pronto para GitHub Pages que lista automaticamente os repositórios públicos de um usuário, detecta GitHub Pages ou homepage, mostra link para README e cria botões de download para assets oficiais de releases Windows/Mac.
 
+Cada card também mostra a quantidade de commits do repositório.
+
 Usuário padrão: `spxmiguel`.
 
 ## Como fazer o seu
