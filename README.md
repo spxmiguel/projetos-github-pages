@@ -13,10 +13,14 @@ Usuário padrão: `spxmiguel`.
 │   └── styles.css
 ├── assets/
 │   └── profile/
-└── js/
+├── js/
     ├── app.js
     ├── config.js
     └── github.js
+└── setup/
+    ├── setup-gui-mac.command
+    ├── setup-gui-windows.bat
+    └── gui/
 ```
 
 ## Como trocar o GitHub username
@@ -44,10 +48,22 @@ Depois salve, faça commit e envie para o GitHub.
 
 Depois de fazer fork e clonar o seu fork, você pode usar um dos assistentes:
 
+- Setup visual Windows: execute `setup/setup-gui-windows.bat`
+- Setup visual macOS: execute `setup/setup-gui-mac.command`
 - Windows: execute `setup/setup-windows.bat`
 - macOS: execute `setup/setup-mac.command`
 
-O assistente pede seu username do GitHub, permite informar uma URL de foto ou anexar uma imagem local pelo caminho do arquivo, confere se `gh` está instalado e autenticado, atualiza `js/config.js`, faz commit, envia para o GitHub e tenta ativar o GitHub Pages na branch `main`.
+O setup visual abre uma tela no navegador para mudar o nome do site, colocar o username do GitHub, informar uma URL de foto, anexar uma imagem do computador e por fim salvar, commitar, fazer push e tentar ativar o GitHub Pages na branch `main`.
+
+Os assistentes simples de terminal pedem seu username do GitHub, permitem informar uma URL de foto ou anexar uma imagem local pelo caminho do arquivo, conferem se `gh` está instalado e autenticado, atualizam `js/config.js`, fazem commit, enviam para o GitHub e tentam ativar o GitHub Pages.
+
+Para usar o setup visual, você também precisa ter Node.js instalado:
+
+```bash
+node --version
+```
+
+Se não tiver, instale em https://nodejs.org/.
 
 Se você informar um caminho local de imagem, como `C:\Users\voce\Pictures\foto.png` ou `/Users/voce/Pictures/foto.png`, o assistente copia o arquivo para `assets/profile/` e publica junto no GitHub. Caminho local direto não funciona no GitHub Pages sem essa cópia, porque o site fica hospedado na web.
 
