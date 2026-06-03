@@ -226,4 +226,5 @@ fi
 
 echo ""
 echo "Configuracao finalizada."
-read -r -p "Pressione Enter para sair..."
+read -r -p "Pressione Enter para sair..." || true
+exit 0
