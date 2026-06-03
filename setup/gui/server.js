@@ -300,6 +300,46 @@ function getStatus() {
   };
 }
 
+function getSetupRepos(username) {
+  const safeUsername = (username || "").trim();
+
+  if (!safeUsername) {
+    throw new Error("Informe o username do GitHub.");
+  }
+
+  const repos = [];
+  let page = 1;
+
+  while (true) {
+    const result = tryRun("gh", [
+      "api",
+      `users/${safeUsername}/repos?sort=updated&per_page=100&page=${page}`,
+    ]);
+
+    if (!result.ok) {
+      throw new Error(`Nao foi possivel listar repositorios:\n${result.output}`);
+    }
+
+    const pageRepos = JSON.parse(result.output || "[]");
+    repos.push(
+      ...pageRepos
+        .filter((repo) => !repo.private && !repo.fork)
+        .map((repo) => ({
+          name: repo.name,
+          language: repo.language || "",
+          archived: Boolean(repo.archived),
+          fork: Boolean(repo.fork),
+        }))
+    );
+
+    if (pageRepos.length < 100) {
+      return repos;
+    }
+
+    page += 1;
+  }
+}
+
 function enablePages(log) {
   const repo = tryRun("gh", ["repo", "view", "--json", "nameWithOwner", "--jq", ".nameWithOwner"]);
 
@@ -430,6 +470,16 @@ function staticFile(req, res) {
 const server = http.createServer((req, res) => {
   if (req.method === "GET" && req.url === "/api/status") {
     sendJson(res, 200, getStatus());
+    return;
+  }
+
+  if (req.method === "GET" && req.url.startsWith("/api/repos")) {
+    try {
+      const url = new URL(req.url, `http://localhost:${port}`);
+      sendJson(res, 200, { repos: getSetupRepos(url.searchParams.get("username")) });
+    } catch (error) {
+      sendJson(res, 400, { error: error.message });
+    }
     return;
   }
 

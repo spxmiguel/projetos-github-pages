@@ -10,8 +10,137 @@ const profileImageUrl = document.querySelector("#profileImageUrl");
 const profileImageFile = document.querySelector("#profileImageFile");
 const ctaMode = document.querySelector("#ctaMode");
 const adminPanelMode = document.querySelector("#adminPanelMode");
+const loadReposButton = document.querySelector("#loadReposButton");
+const repoPickerStatus = document.querySelector("#repoPickerStatus");
+const repoList = document.querySelector("#repoList");
 const pinnedProjects = document.querySelector("#pinnedProjects");
 const hiddenProjects = document.querySelector("#hiddenProjects");
+
+function readProjectList(textarea) {
+  return textarea.value
+    .split(/\n|,/)
+    .map((project) => project.trim())
+    .filter(Boolean);
+}
+
+function writeProjectList(textarea, projects) {
+  textarea.value = [...new Set(projects)].join("\n");
+}
+
+function setProjectInList(textarea, projectName, enabled) {
+  const current = readProjectList(textarea).filter((project) => project !== projectName);
+
+  if (enabled) {
+    current.push(projectName);
+  }
+
+  writeProjectList(textarea, current);
+}
+
+function syncRepoChoice(projectName, action, checked) {
+  if (action === "pin") {
+    setProjectInList(pinnedProjects, projectName, checked);
+
+    if (checked) {
+      setProjectInList(hiddenProjects, projectName, false);
+      const hidden = repoList.querySelector(`[data-hide="${CSS.escape(projectName)}"]`);
+      if (hidden) hidden.checked = false;
+    }
+  }
+
+  if (action === "hide") {
+    setProjectInList(hiddenProjects, projectName, checked);
+
+    if (checked) {
+      setProjectInList(pinnedProjects, projectName, false);
+      const pinned = repoList.querySelector(`[data-pin="${CSS.escape(projectName)}"]`);
+      if (pinned) pinned.checked = false;
+    }
+  }
+}
+
+function renderRepoList(repos) {
+  const pinned = new Set(readProjectList(pinnedProjects));
+  const hidden = new Set(readProjectList(hiddenProjects));
+
+  repoList.replaceChildren();
+
+  if (!repos.length) {
+    repoPickerStatus.textContent = "Nenhum repositório público encontrado.";
+    return;
+  }
+
+  repoPickerStatus.textContent = `${repos.length} projeto${repos.length === 1 ? "" : "s"} detectado${repos.length === 1 ? "" : "s"}.`;
+
+  for (const repo of repos) {
+    const row = document.createElement("article");
+    row.className = "repo-row";
+
+    const info = document.createElement("div");
+    info.className = "repo-info";
+
+    const name = document.createElement("strong");
+    name.textContent = repo.name;
+
+    const meta = document.createElement("span");
+    meta.textContent = [repo.language || "Sem linguagem", repo.archived ? "Arquivado" : "", repo.fork ? "Fork" : ""]
+      .filter(Boolean)
+      .join(" · ");
+
+    info.append(name, meta);
+
+    const choices = document.createElement("div");
+    choices.className = "repo-choices";
+
+    const pinLabel = document.createElement("label");
+    const pinInput = document.createElement("input");
+    pinInput.type = "checkbox";
+    pinInput.checked = pinned.has(repo.name);
+    pinInput.dataset.pin = repo.name;
+    pinInput.addEventListener("change", () => syncRepoChoice(repo.name, "pin", pinInput.checked));
+    pinLabel.append(pinInput, " Fixar");
+
+    const hideLabel = document.createElement("label");
+    const hideInput = document.createElement("input");
+    hideInput.type = "checkbox";
+    hideInput.checked = hidden.has(repo.name);
+    hideInput.dataset.hide = repo.name;
+    hideInput.addEventListener("change", () => syncRepoChoice(repo.name, "hide", hideInput.checked));
+    hideLabel.append(hideInput, " Ocultar");
+
+    choices.append(pinLabel, hideLabel);
+    row.append(info, choices);
+    repoList.append(row);
+  }
+}
+
+async function loadRepos() {
+  const username = githubUsername.value.trim();
+
+  if (!username) {
+    repoPickerStatus.textContent = "Preencha o username do GitHub primeiro.";
+    return;
+  }
+
+  loadReposButton.disabled = true;
+  repoPickerStatus.textContent = "Detectando projetos pelo gh...";
+
+  try {
+    const response = await fetch(`/api/repos?username=${encodeURIComponent(username)}`);
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || "Nao foi possivel detectar projetos.");
+    }
+
+    renderRepoList(result.repos || []);
+  } catch (error) {
+    repoList.replaceChildren();
+    repoPickerStatus.textContent = error.message;
+  } finally {
+    loadReposButton.disabled = false;
+  }
+}
 
 function setStatus(id, status) {
   const element = document.querySelector(id);
@@ -71,14 +200,8 @@ form.addEventListener("submit", async (event) => {
       profileImageUrl: profileImageUrl.value.trim(),
       ctaMode: ctaMode.value,
       adminPanelMode: adminPanelMode.value,
-      pinnedProjects: pinnedProjects.value
-        .split(/\n|,/)
-        .map((project) => project.trim())
-        .filter(Boolean),
-      hiddenProjects: hiddenProjects.value
-        .split(/\n|,/)
-        .map((project) => project.trim())
-        .filter(Boolean),
+      pinnedProjects: readProjectList(pinnedProjects),
+      hiddenProjects: readProjectList(hiddenProjects),
       imageFile: file
         ? {
             name: file.name,
@@ -111,6 +234,9 @@ form.addEventListener("submit", async (event) => {
     submitButton.disabled = false;
   }
 });
+
+loadReposButton.addEventListener("click", loadRepos);
+githubUsername.addEventListener("change", loadRepos);
 
 loadStatus().catch((error) => {
   output.textContent = `Nao foi possivel carregar o status: ${error.message}`;

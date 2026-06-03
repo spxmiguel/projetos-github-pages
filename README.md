@@ -195,7 +195,7 @@ Depois de criar sua cópia e clonar o repositório, você pode usar um dos assis
 - Windows terminal: execute `setup/setup-windows.bat`
 - macOS terminal: execute `setup/setup-mac.command`
 
-O setup visual abre uma tela no navegador para mudar o nome do site, colocar o username do GitHub, informar uma URL de foto, anexar uma imagem do computador e por fim salvar, commitar, fazer push e tentar ativar o GitHub Pages na branch `main`.
+O setup visual abre uma tela no navegador para mudar o nome do site, colocar o username do GitHub, informar uma URL de foto, anexar uma imagem do computador, detectar seus repositórios pelo `gh`, marcar projetos fixados/ocultos e por fim salvar, commitar, fazer push e tentar ativar o GitHub Pages na branch `main`.
 
 O setup visual e os scripts de terminal também funcionam se você só extraiu o ZIP e ainda não tem `.git`: eles iniciam o repositório local e pedem o nome do repositório do GitHub antes de conectar um remoto existente ou criar um novo.
 

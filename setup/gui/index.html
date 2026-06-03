@@ -80,15 +80,30 @@
             </select>
           </label>
 
-          <label>
-            <span>Projetos fixados</span>
-            <textarea id="pinnedProjects" name="pinnedProjects" rows="3" placeholder="repo-um&#10;repo-dois"></textarea>
-          </label>
+          <section class="repo-picker" aria-labelledby="repoPickerTitle">
+            <div class="repo-picker-head">
+              <div>
+                <strong id="repoPickerTitle">Projetos detectados</strong>
+                <span>Use o gh autenticado no seu PC para listar seus repositórios.</span>
+              </div>
+              <button id="loadReposButton" type="button">Detectar projetos</button>
+            </div>
+            <div class="repo-picker-status" id="repoPickerStatus">Clique em detectar para escolher fixados e ocultos.</div>
+            <div class="repo-list" id="repoList"></div>
+          </section>
 
-          <label>
-            <span>Projetos ocultos</span>
-            <textarea id="hiddenProjects" name="hiddenProjects" rows="3" placeholder="repo-antigo&#10;repo-que-nao-quero-mostrar"></textarea>
-          </label>
+          <details class="manual-fields">
+            <summary>Editar listas manualmente</summary>
+            <label>
+              <span>Projetos fixados</span>
+              <textarea id="pinnedProjects" name="pinnedProjects" rows="3" placeholder="repo-um&#10;repo-dois"></textarea>
+            </label>
+
+            <label>
+              <span>Projetos ocultos</span>
+              <textarea id="hiddenProjects" name="hiddenProjects" rows="3" placeholder="repo-antigo&#10;repo-que-nao-quero-mostrar"></textarea>
+            </label>
+          </details>
 
           <p class="hint">Se você anexar uma imagem, ela será copiada para <code>assets/profile/</code>. Se a pasta ainda não tiver remoto Git, o setup conecta um repositório existente com esse nome ou cria um novo no seu GitHub.</p>
 
