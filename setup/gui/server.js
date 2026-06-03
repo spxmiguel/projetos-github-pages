@@ -83,11 +83,31 @@ function getCurrentBranch() {
   return "main";
 }
 
+function getAuthenticatedLogin() {
+  const login = tryRun("gh", ["api", "user", "--jq", ".login"]);
+  return login.ok ? login.output : "";
+}
+
 function ensureRemote(log, repoName) {
   const remote = tryRun("git", ["remote", "get-url", "origin"]);
 
   if (remote.ok && remote.output) {
     log.push("Remote origin encontrado.");
+    return;
+  }
+
+  const login = getAuthenticatedLogin();
+  const nameWithOwner = login ? `${login}/${repoName}` : repoName;
+  const existing = tryRun("gh", ["repo", "view", nameWithOwner, "--json", "url", "--jq", ".url"]);
+
+  if (existing.ok && existing.output) {
+    const addRemote = tryRun("git", ["remote", "add", "origin", `${existing.output}.git`]);
+
+    if (!addRemote.ok) {
+      throw new Error(`Nao foi possivel conectar o remoto ${nameWithOwner}:\n${addRemote.output}`);
+    }
+
+    log.push(`Repositorio existente encontrado e conectado: ${nameWithOwner}`);
     return;
   }
 
@@ -97,7 +117,7 @@ function ensureRemote(log, repoName) {
     throw new Error(`Nao foi possivel criar o repositorio ${repoName}:\n${create.output}`);
   }
 
-  log.push(`Repositorio criado no GitHub: ${repoName}`);
+  log.push(`Repositorio criado no GitHub: ${nameWithOwner}`);
 }
 
 function readConfig() {

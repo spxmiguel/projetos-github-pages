@@ -197,7 +197,7 @@ Depois de criar sua cópia e clonar o repositório, você pode usar um dos assis
 
 O setup visual abre uma tela no navegador para mudar o nome do site, colocar o username do GitHub, informar uma URL de foto, anexar uma imagem do computador e por fim salvar, commitar, fazer push e tentar ativar o GitHub Pages na branch `main`.
 
-Os scripts de terminal também funcionam se você só extraiu o ZIP e ainda não tem `.git`: eles iniciam o repositório local e pedem o nome do repositório do GitHub antes de criar/conectar o remoto.
+O setup visual e os scripts de terminal também funcionam se você só extraiu o ZIP e ainda não tem `.git`: eles iniciam o repositório local e pedem o nome do repositório do GitHub antes de conectar um remoto existente ou criar um novo.
 
 Os três métodos do setup visual fazem a mesma coisa. Use o `.bat` no Windows, o `.command` no macOS, ou o comando universal em qualquer sistema com Node.js instalado:
 
