@@ -6,10 +6,11 @@ const { execFileSync } = require("node:child_process");
 const root = path.resolve(__dirname, "../..");
 const guiRoot = __dirname;
 const port = 4173;
+let projectRoot = root;
 
 function run(command, args, options = {}) {
   return execFileSync(command, args, {
-    cwd: root,
+    cwd: projectRoot,
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],
     ...options,
@@ -44,6 +45,25 @@ function getRemoteRepoName() {
 
   const match = remote.output.match(/[:/]([^/]+?)(?:\.git)?$/);
   return match ? match[1] : "";
+}
+
+function copyDirectory(source, target) {
+  fs.mkdirSync(target, { recursive: true });
+
+  for (const entry of fs.readdirSync(source, { withFileTypes: true })) {
+    if (entry.name === ".git") {
+      continue;
+    }
+
+    const sourcePath = path.join(source, entry.name);
+    const targetPath = path.join(target, entry.name);
+
+    if (entry.isDirectory()) {
+      copyDirectory(sourcePath, targetPath);
+    } else {
+      fs.copyFileSync(sourcePath, targetPath);
+    }
+  }
 }
 
 function isGitRepository() {
@@ -88,6 +108,29 @@ function getAuthenticatedLogin() {
   return login.ok ? login.output : "";
 }
 
+function hasUpstreamBranch() {
+  const upstream = tryRun("git", ["rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"]);
+  return upstream.ok && upstream.output;
+}
+
+function cloneIntoSibling(log, source, remoteUrl, repoName, message) {
+  let target = path.resolve(root, "..", `${repoName}-configurado`);
+
+  if (fs.existsSync(target)) {
+    target = path.resolve(root, "..", `${repoName}-configurado-${Date.now()}`);
+  }
+
+  const clone = tryRun("git", ["clone", remoteUrl, target]);
+
+  if (!clone.ok) {
+    throw new Error(`Nao foi possivel clonar o repositorio remoto:\n${clone.output}`);
+  }
+
+  copyDirectory(source, target);
+  projectRoot = target;
+  log.push(`${message}: ${target}`);
+}
+
 function ensureRemote(log, repoName) {
   const remote = tryRun("git", ["remote", "get-url", "origin"]);
 
@@ -120,8 +163,33 @@ function ensureRemote(log, repoName) {
   log.push(`Repositorio criado no GitHub: ${nameWithOwner}`);
 }
 
+function prepareExistingClone(log, username, repoName) {
+  if (isGitRepository() && !hasUpstreamBranch()) {
+    const remote = tryRun("git", ["remote", "get-url", "origin"]);
+    const remoteMain = remote.ok ? tryRun("git", ["ls-remote", "--exit-code", "origin", "refs/heads/main"]) : { ok: false };
+
+    if (remote.ok && remote.output && remoteMain.ok) {
+      cloneIntoSibling(log, projectRoot, remote.output, repoName, "Repositorio remoto existente usado como base em");
+    }
+
+    return;
+  }
+
+  if (isGitRepository()) {
+    return;
+  }
+
+  const existing = tryRun("gh", ["repo", "view", `${username}/${repoName}`, "--json", "url", "--jq", ".url"]);
+
+  if (!existing.ok || !existing.output) {
+    return;
+  }
+
+  cloneIntoSibling(log, root, `${existing.output}.git`, repoName, "Repositorio existente clonado e atualizado em");
+}
+
 function readConfig() {
-  const configPath = path.join(root, "js/config.js");
+  const configPath = path.join(projectRoot, "js/config.js");
   const content = fs.readFileSync(configPath, "utf8");
   const readString = (key, fallback = "") =>
     content.match(new RegExp(`"?${key}"?\\s*:\\s*"([^"]*)"`))?.[1] || fallback;
@@ -144,7 +212,7 @@ function jsString(value) {
 }
 
 function updateConfig({ githubUsername, siteTitle, siteDescription, profileImageUrl, ctaMode, adminPanelMode, pinnedProjects, hiddenProjects }) {
-  const configPath = path.join(root, "js/config.js");
+  const configPath = path.join(projectRoot, "js/config.js");
   let content = fs.readFileSync(configPath, "utf8");
   const safeCtaMode = ["top", "fineprint", "hidden"].includes(ctaMode) ? ctaMode : "top";
   const safeAdminPanelMode = ["fineprint", "hidden"].includes(adminPanelMode) ? adminPanelMode : "fineprint";
@@ -202,7 +270,7 @@ function saveImageFile(imageFile) {
     "image/gif": "gif",
   };
   const extension = extensionByType[match[1]];
-  const assetDir = path.join(root, "assets/profile");
+  const assetDir = path.join(projectRoot, "assets/profile");
   const assetPath = path.join(assetDir, `profile.${extension}`);
 
   fs.mkdirSync(assetDir, { recursive: true });
@@ -222,7 +290,7 @@ function getStatus() {
     gh: { ok: gh.ok, label: gh.ok ? "Instalado" : "Nao encontrado" },
     auth: { ok: auth.ok, label: auth.ok ? "Autenticado" : "Precisa login" },
     repoName: remoteRepoName || "projetos-github-pages",
-    config: fs.existsSync(path.join(root, "js/config.js")) ? readConfig() : null,
+    config: fs.existsSync(path.join(projectRoot, "js/config.js")) ? readConfig() : null,
     help:
       "Para usar o setup visual:\n\n" +
       "1. Instale Git: https://git-scm.com/downloads\n" +
@@ -263,6 +331,7 @@ function enablePages(log) {
 }
 
 function setup(payload) {
+  projectRoot = root;
   const log = [];
   const username = (payload.githubUsername || "").trim();
   const repoName = sanitizeRepoName(payload.repoName);
@@ -277,7 +346,9 @@ function setup(payload) {
     throw new Error(status.help);
   }
 
+  prepareExistingClone(log, username, repoName);
   ensureGitRepository(log);
+  ensureRemote(log, repoName);
 
   const imagePath = payload.imageFile ? saveImageFile(payload.imageFile) : "";
   const profileImageUrl = imagePath || (payload.profileImageUrl || "").trim();
@@ -301,8 +372,6 @@ function setup(payload) {
 
   const commit = tryRun("git", ["commit", "-m", `Configure projects site for ${username}`]);
   log.push(commit.ok ? commit.output : `Commit pulado ou falhou:\n${commit.output}`);
-
-  ensureRemote(log, repoName);
 
   const branch = getCurrentBranch();
   let push = tryRun("git", ["push"]);

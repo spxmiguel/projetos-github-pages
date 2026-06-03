@@ -78,6 +78,77 @@ if [ ! -f "js/config.js" ]; then
   exit 1
 fi
 
+if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1 && gh repo view "$GITHUB_USERNAME/$REPO_NAME_INPUT" >/dev/null 2>&1; then
+  SOURCE_DIR="$(pwd)"
+  TARGET_DIR="../$REPO_NAME_INPUT-configurado"
+
+  if [ -e "$TARGET_DIR" ]; then
+    TARGET_DIR="../$REPO_NAME_INPUT-configurado-$(date +%s)"
+  fi
+
+  if ! git clone "https://github.com/$GITHUB_USERNAME/$REPO_NAME_INPUT.git" "$TARGET_DIR"; then
+    echo "Nao foi possivel clonar $GITHUB_USERNAME/$REPO_NAME_INPUT."
+    read -r -p "Pressione Enter para sair..."
+    exit 1
+  fi
+
+  (cd "$SOURCE_DIR" && tar --exclude='.git' -cf - .) | (cd "$TARGET_DIR" && tar -xf -)
+  cd "$TARGET_DIR"
+  echo "Repositorio existente clonado e atualizado em: $(pwd)"
+fi
+
+if git rev-parse --is-inside-work-tree >/dev/null 2>&1 &&
+  ! git rev-parse --abbrev-ref --symbolic-full-name '@{u}' >/dev/null 2>&1 &&
+  ORIGIN_URL="$(git remote get-url origin 2>/dev/null)" &&
+  git ls-remote --exit-code origin refs/heads/main >/dev/null 2>&1; then
+  SOURCE_DIR="$(pwd)"
+  TARGET_DIR="../$REPO_NAME_INPUT-configurado"
+
+  if [ -e "$TARGET_DIR" ]; then
+    TARGET_DIR="../$REPO_NAME_INPUT-configurado-$(date +%s)"
+  fi
+
+  if ! git clone "$ORIGIN_URL" "$TARGET_DIR"; then
+    echo "Nao foi possivel clonar o repositorio remoto existente."
+    read -r -p "Pressione Enter para sair..."
+    exit 1
+  fi
+
+  (cd "$SOURCE_DIR" && tar --exclude='.git' -cf - .) | (cd "$TARGET_DIR" && tar -xf -)
+  cd "$TARGET_DIR"
+  echo "Repositorio remoto existente usado como base em: $(pwd)"
+fi
+
+if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  if ! git init -b main >/dev/null 2>&1; then
+    git init >/dev/null 2>&1
+    git checkout -B main >/dev/null 2>&1
+  fi
+  echo "Repositorio Git iniciado nesta pasta."
+fi
+
+BRANCH="$(git branch --show-current 2>/dev/null || true)"
+if [ -z "$BRANCH" ]; then
+  git checkout -B main >/dev/null 2>&1
+  BRANCH="main"
+fi
+
+if ! git remote get-url origin >/dev/null 2>&1; then
+  if gh repo view "$GITHUB_USERNAME/$REPO_NAME_INPUT" >/dev/null 2>&1; then
+    git remote add origin "https://github.com/$GITHUB_USERNAME/$REPO_NAME_INPUT.git"
+    echo "Remote origin conectado ao repositorio existente: $GITHUB_USERNAME/$REPO_NAME_INPUT"
+  else
+    if ! gh repo create "$REPO_NAME_INPUT" --public --source=. --remote=origin; then
+      echo ""
+      echo "Nao foi possivel criar o repositorio $REPO_NAME_INPUT."
+      echo "Tente outro nome ou crie/clone sua copia pelo GitHub."
+      read -r -p "Pressione Enter para sair..."
+      exit 1
+    fi
+    echo "Repositorio criado no GitHub: $GITHUB_USERNAME/$REPO_NAME_INPUT"
+  fi
+fi
+
 export GITHUB_USERNAME
 PROFILE_IMAGE_URL=""
 
@@ -121,41 +192,11 @@ if [ $? -ne 0 ]; then
   exit 1
 fi
 
-if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-  if ! git init -b main >/dev/null 2>&1; then
-    git init >/dev/null 2>&1
-    git checkout -B main >/dev/null 2>&1
-  fi
-  echo "Repositorio Git iniciado nesta pasta."
-fi
-
-BRANCH="$(git branch --show-current 2>/dev/null || true)"
-if [ -z "$BRANCH" ]; then
-  git checkout -B main >/dev/null 2>&1
-  BRANCH="main"
-fi
-
 git status --short
-git add js/config.js assets/profile 2>/dev/null || git add js/config.js
+git add .
 if ! git commit -m "Configure projects site for $GITHUB_USERNAME"; then
   echo ""
   echo "Nenhuma mudanca nova para commitar ou houve um erro no commit."
-fi
-
-if ! git remote get-url origin >/dev/null 2>&1; then
-  if gh repo view "$GITHUB_USERNAME/$REPO_NAME_INPUT" >/dev/null 2>&1; then
-    git remote add origin "https://github.com/$GITHUB_USERNAME/$REPO_NAME_INPUT.git"
-    echo "Remote origin conectado ao repositorio existente: $GITHUB_USERNAME/$REPO_NAME_INPUT"
-  else
-    if ! gh repo create "$REPO_NAME_INPUT" --public --source=. --remote=origin; then
-      echo ""
-      echo "Nao foi possivel criar o repositorio $REPO_NAME_INPUT."
-      echo "Tente outro nome ou crie/clone sua copia pelo GitHub."
-      read -r -p "Pressione Enter para sair..."
-      exit 1
-    fi
-    echo "Repositorio criado no GitHub: $GITHUB_USERNAME/$REPO_NAME_INPUT"
-  fi
 fi
 
 if ! git push; then

@@ -73,6 +73,66 @@ if not exist "js\config.js" (
 
 git rev-parse --is-inside-work-tree >nul 2>nul
 if errorlevel 1 (
+  gh repo view "%GITHUB_USERNAME%/%REPO_NAME_INPUT%" >nul 2>nul
+  if not errorlevel 1 (
+    set "SOURCE_DIR=%CD%"
+    set "TARGET_DIR=..\%REPO_NAME_INPUT%-configurado"
+    if exist "!TARGET_DIR!" set "TARGET_DIR=..\%REPO_NAME_INPUT%-configurado-%RANDOM%"
+
+    git clone "https://github.com/%GITHUB_USERNAME%/%REPO_NAME_INPUT%.git" "!TARGET_DIR!"
+    if errorlevel 1 (
+      echo Nao foi possivel clonar %GITHUB_USERNAME%/%REPO_NAME_INPUT%.
+      pause
+      exit /b 1
+    )
+
+    robocopy "!SOURCE_DIR!" "!TARGET_DIR!" /E /XD .git >nul
+    if errorlevel 8 (
+      echo Nao foi possivel copiar os arquivos para o repositorio clonado.
+      pause
+      exit /b 1
+    )
+
+    cd /d "!TARGET_DIR!"
+    echo Repositorio existente clonado e atualizado em: !CD!
+  )
+)
+
+git rev-parse --is-inside-work-tree >nul 2>nul
+if not errorlevel 1 (
+  git rev-parse --abbrev-ref --symbolic-full-name "@{u}" >nul 2>nul
+  if errorlevel 1 (
+    for /f "tokens=*" %%u in ('git remote get-url origin 2^>nul') do set ORIGIN_URL=%%u
+    if not "!ORIGIN_URL!"=="" (
+      git ls-remote --exit-code origin refs/heads/main >nul 2>nul
+      if not errorlevel 1 (
+        set "SOURCE_DIR=%CD%"
+        set "TARGET_DIR=..\%REPO_NAME_INPUT%-configurado"
+        if exist "!TARGET_DIR!" set "TARGET_DIR=..\%REPO_NAME_INPUT%-configurado-%RANDOM%"
+
+        git clone "!ORIGIN_URL!" "!TARGET_DIR!"
+        if errorlevel 1 (
+          echo Nao foi possivel clonar o repositorio remoto existente.
+          pause
+          exit /b 1
+        )
+
+        robocopy "!SOURCE_DIR!" "!TARGET_DIR!" /E /XD .git >nul
+        if errorlevel 8 (
+          echo Nao foi possivel copiar os arquivos para o repositorio clonado.
+          pause
+          exit /b 1
+        )
+
+        cd /d "!TARGET_DIR!"
+        echo Repositorio remoto existente usado como base em: !CD!
+      )
+    )
+  )
+)
+
+git rev-parse --is-inside-work-tree >nul 2>nul
+if errorlevel 1 (
   git init -b main >nul 2>nul
   if errorlevel 1 (
     git init >nul 2>nul
@@ -85,22 +145,6 @@ for /f "tokens=*" %%b in ('git branch --show-current 2^>nul') do set BRANCH=%%b
 if "%BRANCH%"=="" (
   git checkout -B main >nul 2>nul
   set BRANCH=main
-)
-
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$path='js/config.js'; $q=[char]34; $username=$env:GITHUB_USERNAME; $imageInput=$env:PROFILE_IMAGE_INPUT; $imageUrl=''; if ($imageInput) { if ($imageInput -match '^https?://') { $imageUrl=$imageInput } elseif (Test-Path -LiteralPath $imageInput -PathType Leaf) { New-Item -ItemType Directory -Force -Path 'assets/profile' | Out-Null; $ext=[IO.Path]::GetExtension($imageInput).TrimStart('.').ToLowerInvariant(); if ($ext -notin @('jpg','jpeg','png','webp','gif')) { $ext='png' }; $target='assets/profile/profile.' + $ext; Copy-Item -LiteralPath $imageInput -Destination $target -Force; $imageUrl=$target } else { Write-Host 'Foto nao encontrada. Vou continuar sem foto.' } }; $content=Get-Content $path -Raw; $content=$content -replace ('githubUsername:\s*' + $q + '[^' + $q + ']+' + $q), ('githubUsername: ' + $q + $username + $q); $content=$content -replace ('siteTitle:\s*' + $q + '[^' + $q + ']+' + $q), ('siteTitle: ' + $q + 'Projetos GitHub de ' + $username + $q); $content=$content -replace ('profileImageUrl:\s*' + $q + '[^' + $q + ']*' + $q), ('profileImageUrl: ' + $q + $imageUrl + $q); Set-Content -Path $path -Value $content -Encoding UTF8"
-if errorlevel 1 (
-  echo Nao foi possivel atualizar js\config.js.
-  pause
-  exit /b 1
-)
-
-git status --short
-git add js/config.js assets/profile 2>nul
-if errorlevel 1 git add js/config.js
-git commit -m "Configure projects site for %GITHUB_USERNAME%"
-if errorlevel 1 (
-  echo.
-  echo Nenhuma mudanca nova para commitar ou houve um erro no commit.
 )
 
 git remote get-url origin >nul 2>nul
@@ -120,6 +164,21 @@ if errorlevel 1 (
     git remote add origin "https://github.com/%GITHUB_USERNAME%/%REPO_NAME_INPUT%.git"
     echo Remote origin conectado ao repositorio existente: %GITHUB_USERNAME%/%REPO_NAME_INPUT%
   )
+)
+
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$path='js/config.js'; $q=[char]34; $username=$env:GITHUB_USERNAME; $imageInput=$env:PROFILE_IMAGE_INPUT; $imageUrl=''; if ($imageInput) { if ($imageInput -match '^https?://') { $imageUrl=$imageInput } elseif (Test-Path -LiteralPath $imageInput -PathType Leaf) { New-Item -ItemType Directory -Force -Path 'assets/profile' | Out-Null; $ext=[IO.Path]::GetExtension($imageInput).TrimStart('.').ToLowerInvariant(); if ($ext -notin @('jpg','jpeg','png','webp','gif')) { $ext='png' }; $target='assets/profile/profile.' + $ext; Copy-Item -LiteralPath $imageInput -Destination $target -Force; $imageUrl=$target } else { Write-Host 'Foto nao encontrada. Vou continuar sem foto.' } }; $content=Get-Content $path -Raw; $content=$content -replace ('githubUsername:\s*' + $q + '[^' + $q + ']+' + $q), ('githubUsername: ' + $q + $username + $q); $content=$content -replace ('siteTitle:\s*' + $q + '[^' + $q + ']+' + $q), ('siteTitle: ' + $q + 'Projetos GitHub de ' + $username + $q); $content=$content -replace ('profileImageUrl:\s*' + $q + '[^' + $q + ']*' + $q), ('profileImageUrl: ' + $q + $imageUrl + $q); Set-Content -Path $path -Value $content -Encoding UTF8"
+if errorlevel 1 (
+  echo Nao foi possivel atualizar js\config.js.
+  pause
+  exit /b 1
+)
+
+git status --short
+git add .
+git commit -m "Configure projects site for %GITHUB_USERNAME%"
+if errorlevel 1 (
+  echo.
+  echo Nenhuma mudanca nova para commitar ou houve um erro no commit.
 )
 
 git push

@@ -199,6 +199,8 @@ O setup visual abre uma tela no navegador para mudar o nome do site, colocar o u
 
 O setup visual e os scripts de terminal também funcionam se você só extraiu o ZIP e ainda não tem `.git`: eles iniciam o repositório local e pedem o nome do repositório do GitHub antes de conectar um remoto existente ou criar um novo.
 
+Se já existir um repositório remoto com esse nome, o setup clona esse repositório em uma pasta irmã como `projetos-github-pages-configurado`, copia a versão atual do pacote para lá e faz o push usando o histórico correto. Isso evita erro de `fetch first` e não cria outro projeto duplicado.
+
 Os três métodos do setup visual fazem a mesma coisa. Use o `.bat` no Windows, o `.command` no macOS, ou o comando universal em qualquer sistema com Node.js instalado:
 
 ```bash
