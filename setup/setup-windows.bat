@@ -52,6 +52,7 @@ if errorlevel 1 (
 echo GitHub CLI instalado e autenticado.
 echo.
 set /p "GITHUB_USERNAME=Digite seu username do GitHub: "
+set /p "REPO_NAME_INPUT=Nome do repositorio no GitHub (Enter para projetos-github-pages): "
 set /p "PROFILE_IMAGE_INPUT=URL da foto ou caminho de arquivo local (opcional, Enter para pular): "
 
 if "%GITHUB_USERNAME%"=="" (
@@ -60,11 +61,30 @@ if "%GITHUB_USERNAME%"=="" (
   exit /b 1
 )
 
+if "%REPO_NAME_INPUT%"=="" set "REPO_NAME_INPUT=projetos-github-pages"
+for /f "usebackq delims=" %%r in (`powershell -NoProfile -Command "$repo=$env:REPO_NAME_INPUT.Trim().ToLowerInvariant() -replace '[^a-z0-9._-]+','-'; $repo=$repo.Trim('-'); if (-not $repo) { 'projetos-github-pages' } else { $repo }"`) do set "REPO_NAME_INPUT=%%r"
+
 if not exist "js\config.js" (
   echo Nao encontrei js\config.js.
   echo Rode este arquivo na raiz do projeto clonado da sua copia.
   pause
   exit /b 1
+)
+
+git rev-parse --is-inside-work-tree >nul 2>nul
+if errorlevel 1 (
+  git init -b main >nul 2>nul
+  if errorlevel 1 (
+    git init >nul 2>nul
+    git checkout -B main >nul 2>nul
+  )
+  echo Repositorio Git iniciado nesta pasta.
+)
+
+for /f "tokens=*" %%b in ('git branch --show-current 2^>nul') do set BRANCH=%%b
+if "%BRANCH%"=="" (
+  git checkout -B main >nul 2>nul
+  set BRANCH=main
 )
 
 powershell -NoProfile -ExecutionPolicy Bypass -Command "$path='js/config.js'; $q=[char]34; $username=$env:GITHUB_USERNAME; $imageInput=$env:PROFILE_IMAGE_INPUT; $imageUrl=''; if ($imageInput) { if ($imageInput -match '^https?://') { $imageUrl=$imageInput } elseif (Test-Path -LiteralPath $imageInput -PathType Leaf) { New-Item -ItemType Directory -Force -Path 'assets/profile' | Out-Null; $ext=[IO.Path]::GetExtension($imageInput).TrimStart('.').ToLowerInvariant(); if ($ext -notin @('jpg','jpeg','png','webp','gif')) { $ext='png' }; $target='assets/profile/profile.' + $ext; Copy-Item -LiteralPath $imageInput -Destination $target -Force; $imageUrl=$target } else { Write-Host 'Foto nao encontrada. Vou continuar sem foto.' } }; $content=Get-Content $path -Raw; $content=$content -replace ('githubUsername:\s*' + $q + '[^' + $q + ']+' + $q), ('githubUsername: ' + $q + $username + $q); $content=$content -replace ('siteTitle:\s*' + $q + '[^' + $q + ']+' + $q), ('siteTitle: ' + $q + 'Projetos GitHub de ' + $username + $q); $content=$content -replace ('profileImageUrl:\s*' + $q + '[^' + $q + ']*' + $q), ('profileImageUrl: ' + $q + $imageUrl + $q); Set-Content -Path $path -Value $content -Encoding UTF8"
@@ -83,13 +103,35 @@ if errorlevel 1 (
   echo Nenhuma mudanca nova para commitar ou houve um erro no commit.
 )
 
+git remote get-url origin >nul 2>nul
+if errorlevel 1 (
+  gh repo view "%GITHUB_USERNAME%/%REPO_NAME_INPUT%" >nul 2>nul
+  if errorlevel 1 (
+    gh repo create "%REPO_NAME_INPUT%" --public --source=. --remote=origin
+    if errorlevel 1 (
+      echo.
+      echo Nao foi possivel criar o repositorio %REPO_NAME_INPUT%.
+      echo Tente outro nome ou crie/clone sua copia pelo GitHub.
+      pause
+      exit /b 1
+    )
+    echo Repositorio criado no GitHub: %GITHUB_USERNAME%/%REPO_NAME_INPUT%
+  ) else (
+    git remote add origin "https://github.com/%GITHUB_USERNAME%/%REPO_NAME_INPUT%.git"
+    echo Remote origin conectado ao repositorio existente: %GITHUB_USERNAME%/%REPO_NAME_INPUT%
+  )
+)
+
 git push
 if errorlevel 1 (
-  echo.
-  echo Nao foi possivel fazer push.
-  echo Confirme se voce clonou a sua copia e tem permissao de escrita.
-  pause
-  exit /b 1
+  git push -u origin "%BRANCH%"
+  if errorlevel 1 (
+    echo.
+    echo Nao foi possivel fazer push.
+    echo Confirme se voce tem permissao de escrita no repositorio.
+    pause
+    exit /b 1
+  )
 )
 
 for /f "tokens=*" %%r in ('gh repo view --json nameWithOwner --jq ".nameWithOwner"') do set REPO=%%r

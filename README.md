@@ -86,7 +86,7 @@ Na tela que abrir no navegador:
 5. Opcionalmente coloque uma foto por link ou anexe uma imagem do computador.
 6. Clique em `Salvar e pushar projeto`.
 
-O setup vai atualizar `js/config.js`, copiar sua imagem para `assets/profile/` se você anexar uma foto, iniciar Git se a pasta ainda não for um repositório, criar um repositório novo no seu GitHub se não houver remoto, fazer commit, dar push e tentar ativar o GitHub Pages.
+O setup vai atualizar `js/config.js`, copiar sua imagem para `assets/profile/` se você anexar uma foto, iniciar Git se a pasta ainda não for um repositório, criar ou conectar um repositório no seu GitHub se não houver remoto, fazer commit, dar push e tentar ativar o GitHub Pages.
 
 ### 5. Abra seu site
 
@@ -192,10 +192,12 @@ Depois de criar sua cópia e clonar o repositório, você pode usar um dos assis
 - Setup visual Windows: execute `setup/setup-gui-windows.bat`
 - Setup visual macOS: execute `setup/setup-gui-mac.command`
 - Setup visual universal: rode `node setup/setup-gui-universal.js`
-- Windows: execute `setup/setup-windows.bat`
-- macOS: execute `setup/setup-mac.command`
+- Windows terminal: execute `setup/setup-windows.bat`
+- macOS terminal: execute `setup/setup-mac.command`
 
 O setup visual abre uma tela no navegador para mudar o nome do site, colocar o username do GitHub, informar uma URL de foto, anexar uma imagem do computador e por fim salvar, commitar, fazer push e tentar ativar o GitHub Pages na branch `main`.
+
+Os scripts de terminal também funcionam se você só extraiu o ZIP e ainda não tem `.git`: eles iniciam o repositório local e pedem o nome do repositório do GitHub antes de criar/conectar o remoto.
 
 Os três métodos do setup visual fazem a mesma coisa. Use o `.bat` no Windows, o `.command` no macOS, ou o comando universal em qualquer sistema com Node.js instalado:
 
